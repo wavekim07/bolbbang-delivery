@@ -1,0 +1,48 @@
+/* 다람쥐 그림·모션 스타일 (시안 v0.6 기준) */
+
+.o{stroke:#3a2a1e;stroke-width:3.2;stroke-linejoin:round;stroke-linecap:round}
+.ln{fill:none;stroke:#3a2a1e;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.fur{fill:#c9854a}.furd{fill:#a8673a}.cream{fill:#f3e2c7}
+.sq-sprite *, .squirrel *{transform-box:fill-box}
+/* 공통: 느리게 눈 깜빡 (반쯤 감긴 눈이 완전히 감겼다 다시 반쯤) */
+.eye{transform-origin:50% 50%;animation:blink 2.4s infinite}
+@keyframes blink{0%,88%,100%{transform:scaleY(1)}92%,95%{transform:scaleY(.1)}}
+.eye circle{animation:twinkle 1.2s ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:1}50%{opacity:.75}}
+/* 기본: 숨쉬기 + 꼬리 살랑 + 귀 까딱 */
+.idle .whole{transform-origin:50% 100%;animation:breathe 2.4s ease-in-out infinite}
+@keyframes breathe{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.025) scaleX(.99)}}
+.idle .tail{transform-origin:10% 95%;animation:sway 2.4s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:rotate(0)}50%{transform:rotate(5deg)}}
+.idle .ear{transform-origin:50% 100%;animation:twitch 2.4s infinite}
+@keyframes twitch{0%,60%,72%,100%{transform:rotate(0)}64%{transform:rotate(-14deg)}68%{transform:rotate(4deg)}}
+/* 배달: 종종걸음 통통 + 영수증 펄럭 + 속도선 흐름 + 꼬리 뒤로 */
+.run .whole{transform-origin:50% 100%;animation:hop .4s ease-in-out infinite}
+@keyframes hop{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-12px) rotate(-6deg)}}
+.run .tail{transform-origin:10% 95%;animation:flap .4s ease-in-out infinite}
+@keyframes flap{0%,100%{transform:rotate(8deg)}50%{transform:rotate(-4deg)}}
+.run .paper{transform-origin:50% 0%;animation:flutter .2s ease-in-out infinite alternate}
+@keyframes flutter{from{transform:rotate(-12deg) skewX(0)}to{transform:rotate(-4deg) skewX(-6deg)}}
+.run .speed{animation:zoom .4s linear infinite}
+@keyframes zoom{from{transform:translateX(10px);opacity:.5}to{transform:translateX(-18px);opacity:0}}
+.run .footL{transform-origin:50% 50%;animation:stepL .4s infinite}.run .footR{transform-origin:50% 50%;animation:stepL .4s infinite .2s}
+@keyframes stepL{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+/* 걱정: 덜덜 + 식은땀 흘러내림 + 영수증 깜빡깜빡 바램 */
+.worry .whole{animation:shiver .12s linear infinite}
+@keyframes shiver{0%,100%{transform:translateX(0)}25%{transform:translateX(-1.2px)}75%{transform:translateX(1.2px)}}
+.worry .sweat{animation:drip 1.2s ease-in infinite}
+@keyframes drip{0%{transform:translateY(0);opacity:0}15%{opacity:1}80%{opacity:1}100%{transform:translateY(34px);opacity:0}}
+.worry .paper{animation:fade 2.4s ease-in-out infinite}
+@keyframes fade{0%,100%{opacity:.75}50%{opacity:.2}}
+.worry .tail{transform-origin:10% 95%;transform:rotate(-6deg)}
+/* 축하: 도토리 번쩍번쩍 + 깡충 + 반짝이 (얼굴은 그대로) */
+.yay .whole{transform-origin:50% 100%;animation:jump .8s cubic-bezier(.3,0,.4,1) infinite}
+@keyframes jump{0%,100%{transform:translateY(0) scale(1.03,.97)}15%{transform:translateY(0) scale(1,1)}45%{transform:translateY(-22px)}75%{transform:translateY(0) scale(1.04,.96)}}
+.yay .arm{transform-origin:85% 90%;animation:pump .8s ease-in-out infinite}
+@keyframes pump{0%,100%{transform:rotate(0)}45%{transform:rotate(-18deg)}}
+.yay .spark{animation:spark .8s infinite}
+@keyframes spark{0%,30%{opacity:0;transform:scale(.6)}50%{opacity:1;transform:scale(1.1)}80%,100%{opacity:0;transform:scale(1.3)}}
+.yay .tail{transform-origin:10% 95%;animation:sway .8s ease-in-out infinite}
+.shadow{fill:#3a2a1e;opacity:.08}
+
+.squirrel{display:block;overflow:visible}

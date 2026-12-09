@@ -1,0 +1,27 @@
+/* 볼빵빵 배달부 공통 스타일: 크림색 바탕, 둥근 카드, 톡 튀어나온 버튼 */
+:root {
+  --ink: #3a2a1e;
+  --fur: #c9854a;
+  --cream: #fffaf2;
+  --bg: #f6efe3;
+  --line: #e3d3bd;
+  --muted: #8a7766;
+  --warn: #d0603a;
+  font-family: "Pretendard", "Noto Sans KR", system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+.phone { max-width: 440px; min-height: 100dvh; margin: 0 auto; background: var(--cream); display: flex; flex-direction: column; }
+.content { flex: 1; padding: 20px 16px 90px; }
+.page h1 { font-size: 20px; margin: 8px 0; }
+.center { text-align: center; padding-top: 40px; }
+.center .squirrel { margin: 0 auto; }
+.muted { color: var(--muted); font-size: 14px; }
+.warn { color: var(--warn); }
+.box { background: #fff; border: 2px solid var(--line); border-radius: 14px; padding: 12px 14px; margin: 10px 0; }
+.home-head { display: flex; align-items: center; gap: 6px; }
+.tabs { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 440px; display: grid; grid-template-columns: repeat(4, 1fr); background: #fff; border-top: 2px solid var(--line); }
+.tabs a { text-align: center; padding: 12px 0 18px; color: var(--ink); text-decoration: none; font-size: 14px; }
+.tabs a.on { color: var(--fur); font-weight: 800; }
