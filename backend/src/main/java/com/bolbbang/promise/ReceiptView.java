@@ -24,6 +24,19 @@ public final class ReceiptView {
         return "PENDING".equals(p.status()) && !now.isBefore(p.createdAt().plusDays(p.returnDays()));
     }
 
+    /** 삼켜버렸어요: 약속 됐는데 날짜 없이 받은 날부터 gulp_days(기본 30일)가 지남. 지워지지 않음 */
+    public static boolean gulped(Promise p, LocalDateTime now) {
+        return "ACTIVE".equals(p.status()) && p.dueDate() == null && p.acceptedAt() != null
+                && !now.isBefore(p.acceptedAt().plusDays(p.gulpDays()));
+    }
+
+    /** 영수증함 묶음: WAITING(대기) / ONGOING(진행 중) / PAST(지난 것) */
+    public static String group(Promise p, LocalDateTime now) {
+        if ("PENDING".equals(p.status()) && !returned(p, now)) return "WAITING";
+        if ("ACTIVE".equals(p.status())) return "ONGOING";
+        return "PAST";
+    }
+
     /** 화면 상태: 반송 / 수령 대기 / 예정 / 확인 필요 / 날짜 미정 / 인사로만 ... */
     public static String state(Promise p, LocalDateTime now) {
         if (returned(p, now)) return "반송";
@@ -35,7 +48,7 @@ public final class ReceiptView {
             case "DONE" -> "지켰어요";
             case "CLOSED" -> "끝냄";
             case "SETTLED" -> "퉁침";
-            case "ACTIVE" -> p.dueDate() == null ? "날짜 미정"
+            case "ACTIVE" -> p.dueDate() == null ? (gulped(p, now) ? "삼켜버렸어요" : "날짜 미정")
                     : (p.dueDate().isBefore(now.toLocalDate()) ? "확인 필요" : "예정");
             default -> p.status();
         };

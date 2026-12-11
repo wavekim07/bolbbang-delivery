@@ -25,6 +25,7 @@ import java.util.regex.Pattern;
 
 /**
  * 약속 영수증 REST API (로그인 필요)
+ *  GET  /api/promises              영수증함 (F8): 보낸 것+받은 것, 상태 계산·정렬
  *  POST /api/promises              발행 (F3)          → 201 + 영수증
  *  GET  /api/promises/{id}         영수증 하나 (S5·S6) → 보낸 사람·받은 사람만
  *  POST /api/promises/{id}/cancel  수령 전 보내기 취소 (F5)
@@ -41,7 +42,20 @@ public class PromiseServlet extends HttpServlet {
             Json.send(resp, 401, Msg.of("로그인이 필요해요"));
             return;
         }
-        Matcher m = ID.matcher(req.getPathInfo() == null ? "" : req.getPathInfo());
+        String path = req.getPathInfo() == null ? "" : req.getPathInfo();
+        if (path.isEmpty() || "/".equals(path)) {
+            try {
+                java.util.List<Map<String, Object>> out = new java.util.ArrayList<>();
+                for (com.bolbbang.promise.Inbox.Item i : com.bolbbang.promise.Inbox.build(promises.listMine(me), Kst.now())) {
+                    out.add(com.bolbbang.promise.Inbox.view(i, me));
+                }
+                Json.send(resp, 200, out);
+            } catch (SQLException e) {
+                fail(resp, e);
+            }
+            return;
+        }
+        Matcher m = ID.matcher(path);
         if (!m.matches() || m.group(2) != null) {
             Json.send(resp, 404, Msg.of("없는 주소예요"));
             return;
@@ -53,7 +67,24 @@ public class PromiseServlet extends HttpServlet {
                 Json.send(resp, 404, Msg.of("영수증을 찾을 수 없어요"));
                 return;
             }
-            Json.send(resp, 200, view(p, me));
+            Map<String, Object> out = view(p, me);
+            // 상세(S6)용: 화면 상태, 내 입장, 이력
+            out.put("state", com.bolbbang.promise.ReceiptView.state(p, Kst.now()));
+            boolean iIssued = p.issuerId() == me;
+            out.put("other", iIssued ? p.receiverName() : p.issuerName());
+            out.put("iGive", "GIVE".equals(p.direction()) == iIssued);
+            out.put("dueLabel", com.bolbbang.promise.ReceiptView.date(p.dueDate()));
+            java.util.List<Map<String, Object>> events = new java.util.ArrayList<>();
+            for (PromiseDao.Event e : promises.events(p.id())) {
+                Map<String, Object> ev = new LinkedHashMap<>();
+                ev.put("at", e.at().format(DateTimeFormatter.ofPattern("MM/dd HH:mm")));
+                ev.put("actor", e.actor());
+                ev.put("action", e.action());
+                ev.put("memo", e.memo());
+                events.add(ev);
+            }
+            out.put("events", events);
+            Json.send(resp, 200, out);
         } catch (SQLException e) {
             fail(resp, e);
         }

@@ -121,29 +121,70 @@ public class PromiseDao {
         }
     }
 
+    private static final String SELECT = "SELECT p.*, m.nickname AS issuer_name, t.kind AS template_kind FROM promises p "
+            + "JOIN members m ON m.member_id = p.issuer_id "
+            + "LEFT JOIN promise_templates t ON t.template_id = p.template_id ";
+
     private static Promise find(Connection c, long id) throws SQLException {
-        String sql = "SELECT p.*, m.nickname AS issuer_name, t.kind AS template_kind FROM promises p "
-                + "JOIN members m ON m.member_id = p.issuer_id "
-                + "LEFT JOIN promise_templates t ON t.template_id = p.template_id WHERE p.promise_id = ?";
-        try (PreparedStatement ps = c.prepareStatement(sql)) {
+        try (PreparedStatement ps = c.prepareStatement(SELECT + "WHERE p.promise_id = ?")) {
             ps.setLong(1, id);
             try (ResultSet rs = ps.executeQuery()) {
-                if (!rs.next()) return null;
-                Date due = rs.getDate("due_date");
-                Timestamp acc = rs.getTimestamp("accepted_at");
-                long recv = rs.getLong("receiver_id");
-                Long receiverId = rs.wasNull() ? null : recv;
-                int tid = rs.getInt("template_id");
-                Integer templateId = rs.wasNull() ? null : tid;
-                return new Promise(rs.getLong("promise_id"), rs.getString("code"), rs.getLong("issuer_id"),
-                        rs.getString("issuer_name"), receiverId, rs.getString("receiver_name"),
-                        rs.getString("direction"), templateId, rs.getString("template_kind"),
-                        rs.getString("content"), due == null ? null : due.toLocalDate(), rs.getString("place_note"),
-                        rs.getString("status"), rs.getInt("gulp_days"), rs.getInt("return_days"),
-                        rs.getTimestamp("created_at").toLocalDateTime(), acc == null ? null : acc.toLocalDateTime(),
-                        rs.getBoolean("is_hidden"));
+                return rs.next() ? map(rs) : null;
             }
         }
+    }
+
+    private static Promise map(ResultSet rs) throws SQLException {
+        Date due = rs.getDate("due_date");
+        Timestamp acc = rs.getTimestamp("accepted_at");
+        long recv = rs.getLong("receiver_id");
+        Long receiverId = rs.wasNull() ? null : recv;
+        int tid = rs.getInt("template_id");
+        Integer templateId = rs.wasNull() ? null : tid;
+        return new Promise(rs.getLong("promise_id"), rs.getString("code"), rs.getLong("issuer_id"),
+                rs.getString("issuer_name"), receiverId, rs.getString("receiver_name"),
+                rs.getString("direction"), templateId, rs.getString("template_kind"),
+                rs.getString("content"), due == null ? null : due.toLocalDate(), rs.getString("place_note"),
+                rs.getString("status"), rs.getInt("gulp_days"), rs.getInt("return_days"),
+                rs.getTimestamp("created_at").toLocalDateTime(), acc == null ? null : acc.toLocalDateTime(),
+                rs.getBoolean("is_hidden"));
+    }
+
+    /** 영수증함 (F8): 내가 보냈거나 받은 것. 관리자가 숨긴 것, 내가 화면에서 닫은 것(HIDDEN)은 뺌 */
+    public java.util.List<Promise> listMine(long memberId) throws SQLException {
+        String sql = SELECT + "LEFT JOIN member_promise_views v ON v.promise_id = p.promise_id AND v.member_id = ? "
+                + "WHERE (p.issuer_id = ? OR p.receiver_id = ?) AND p.is_hidden = FALSE AND v.member_id IS NULL "
+                + "ORDER BY p.created_at DESC LIMIT 500";
+        java.util.List<Promise> out = new java.util.ArrayList<>();
+        try (Connection c = Db.get(); PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setLong(1, memberId);
+            ps.setLong(2, memberId);
+            ps.setLong(3, memberId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) out.add(map(rs));
+            }
+        }
+        return out;
+    }
+
+    public record Event(String actor, String action, String memo, LocalDateTime at) {}
+
+    /** 이력 (S6): 오래된 것부터. 회원이면 닉네임, 비회원이면 적은 이름 */
+    public java.util.List<Event> events(long promiseId) throws SQLException {
+        String sql = "SELECT COALESCE(m.nickname, e.actor_name) AS actor, e.action, e.memo, e.created_at "
+                + "FROM promise_events e LEFT JOIN members m ON m.member_id = e.member_id "
+                + "WHERE e.promise_id = ? ORDER BY e.created_at, e.event_id";
+        java.util.List<Event> out = new java.util.ArrayList<>();
+        try (Connection c = Db.get(); PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setLong(1, promiseId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    out.add(new Event(rs.getString(1), rs.getString(2), rs.getString(3),
+                            rs.getTimestamp(4).toLocalDateTime()));
+                }
+            }
+        }
+        return out;
     }
 
     public Promise findByCode(String code) throws SQLException {

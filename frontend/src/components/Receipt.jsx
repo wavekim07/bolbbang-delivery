@@ -13,7 +13,7 @@ function formatDate(iso) {
 }
 
 export default function Receipt({ p, animateStamp = false }) {
-  const status = p.returned ? '반송' : STATUS[p.status] ?? p.status
+  const status = p.state ?? (p.returned ? '반송' : STATUS[p.status] ?? p.status)
   return (
     <div className="receipt">
       {p.stampWord && <Stamp word={p.stampWord} date={p.stampDate} animate={animateStamp} />}

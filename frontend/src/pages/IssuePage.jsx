@@ -2,9 +2,8 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { api } from '../api/client.js'
 import Squirrel from '../components/Squirrel.jsx'
+import { ICON } from '../components/kinds.js'
 
-// 템플릿 종류별 그림 (DB엔 종류 코드만 있고, 그림은 화면에서 붙임)
-const ICON = { MEAL: '🍖', DRINK: '☕', DO: '🙋' }
 
 // S3 발행 ① 종류 고르기 (F2). 쏠게/받을게 + DB에서 불러온 템플릿 + 직접 쓰기
 export default function IssuePage() {
