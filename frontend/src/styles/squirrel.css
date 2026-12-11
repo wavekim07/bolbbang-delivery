@@ -1,4 +1,4 @@
-/* 다람쥐 그림·모션 스타일 (시안 v0.6 기준) */
+/* 다람쥐 그림·모션 스타일 (시안 v0.7: 볼 빵빵 + 우체국 가방, v0.8 조화·귀여움) */
 
 .o{stroke:#3a2a1e;stroke-width:3.2;stroke-linejoin:round;stroke-linecap:round}
 .ln{fill:none;stroke:#3a2a1e;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
@@ -46,3 +46,11 @@
 .shadow{fill:#3a2a1e;opacity:.08}
 
 .squirrel{display:block;overflow:visible}
+
+/* 가방: 기본은 살짝 흔들, 배달 땐 통통 튐, 걱정 땐 꼭 붙잡음(움직임 없음) */
+.bag{transform-origin:20% 0%}
+.idle .bag{animation:bagSway 2.4s ease-in-out infinite}
+@keyframes bagSway{0%,100%{transform:rotate(0)}50%{transform:rotate(-3deg)}}
+.run .bag{animation:bagBounce .4s ease-in-out infinite}
+@keyframes bagBounce{0%,100%{transform:rotate(-4deg) translateY(0)}50%{transform:rotate(6deg) translateY(-4px)}}
+.yay .bag{animation:bagBounce .8s ease-in-out infinite}
