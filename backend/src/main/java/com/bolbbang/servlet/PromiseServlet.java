@@ -29,11 +29,16 @@ import java.util.regex.Pattern;
  *  POST /api/promises              발행 (F3)          → 201 + 영수증
  *  GET  /api/promises/{id}         영수증 하나 (S5·S6) → 보낸 사람·받은 사람만
  *  POST /api/promises/{id}/cancel  수령 전 보내기 취소 (F5)
+ *  POST /api/promises/{id}/proposals                     제안 (F10) {type: DONE|EXTEND|CLOSE, newDueDate?, memo?}
+ *  POST /api/promises/{id}/proposals/{pid}/approve|reject|withdraw
  */
 @WebServlet(urlPatterns = {"/api/promises", "/api/promises/*"})
 public class PromiseServlet extends HttpServlet {
     private static final Pattern ID = Pattern.compile("/(\\d{1,18})(/cancel)?");
+    private static final Pattern PROPOSE = Pattern.compile("/(\\d{1,18})/proposals");
+    private static final Pattern DECIDE = Pattern.compile("/(\\d{1,18})/proposals/(\\d{1,18})/(approve|reject|withdraw)");
     private final PromiseDao promises = new PromiseDao();
+    private final com.bolbbang.promise.ProposalDao proposals = new com.bolbbang.promise.ProposalDao();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
@@ -84,6 +89,22 @@ public class PromiseServlet extends HttpServlet {
                 events.add(ev);
             }
             out.put("events", events);
+            com.bolbbang.promise.ProposalDao.Waiting w = proposals.waiting(p.id());
+            com.bolbbang.promise.ProposalDao.Side mySide = iIssued ? com.bolbbang.promise.ProposalDao.Side.ISSUER
+                    : com.bolbbang.promise.ProposalDao.Side.RECEIVER;
+            if (w != null) {
+                Map<String, Object> wv = new LinkedHashMap<>();
+                wv.put("id", w.id());
+                wv.put("type", w.type());
+                wv.put("newDueLabel", com.bolbbang.promise.ReceiptView.date(w.newDueDate()));
+                wv.put("memo", w.memo());
+                wv.put("proposerName", w.proposerName());
+                wv.put("mine", w.proposerSide() == mySide);
+                out.put("waiting", wv);
+            } else {
+                out.put("waiting", null);
+            }
+            out.put("canPropose", "ACTIVE".equals(p.status()) && w == null);
             Json.send(resp, 200, out);
         } catch (SQLException e) {
             fail(resp, e);
@@ -101,6 +122,16 @@ public class PromiseServlet extends HttpServlet {
         try {
             if (path.isEmpty() || "/".equals(path)) {
                 issue(req, resp, me);
+                return;
+            }
+            Matcher pm = PROPOSE.matcher(path);
+            if (pm.matches()) {
+                propose(req, resp, me, Long.parseLong(pm.group(1)));
+                return;
+            }
+            Matcher dm = DECIDE.matcher(path);
+            if (dm.matches()) {
+                decide(resp, me, Long.parseLong(dm.group(1)), Long.parseLong(dm.group(2)), dm.group(3));
                 return;
             }
             Matcher m = ID.matcher(path);
@@ -154,6 +185,63 @@ public class PromiseServlet extends HttpServlet {
             return;
         }
         Json.send(resp, 201, view(p, me));
+    }
+
+    /** 내가 이 약속의 어느 쪽인지. 둘 다 아니면 null */
+    private static com.bolbbang.promise.ProposalDao.Actor actor(Promise p, long me) {
+        if (p.issuerId() == me) return new com.bolbbang.promise.ProposalDao.Actor(com.bolbbang.promise.ProposalDao.Side.ISSUER, me, null);
+        if (Long.valueOf(me).equals(p.receiverId())) return new com.bolbbang.promise.ProposalDao.Actor(com.bolbbang.promise.ProposalDao.Side.RECEIVER, me, null);
+        return null;
+    }
+
+    private void propose(HttpServletRequest req, HttpServletResponse resp, long me, long id) throws IOException, SQLException {
+        JsonObject body = Body.read(req);
+        if (body == null) {
+            Json.send(resp, 400, Msg.of("요청 형식이 맞지 않아요"));
+            return;
+        }
+        Promise p = promises.find(id);
+        com.bolbbang.promise.ProposalDao.Actor a = p == null ? null : actor(p, me);
+        if (a == null) {
+            Json.send(resp, 404, Msg.of("영수증을 찾을 수 없어요"));
+            return;
+        }
+        String type = Body.str(body, "type");
+        String memo = Body.str(body, "memo");
+        String dueRaw = Body.str(body, "newDueDate");
+        String err = com.bolbbang.promise.ProposalRules.check(type, dueRaw, p.dueDate(), memo, Kst.today());
+        if (err != null) {
+            Json.send(resp, 400, Msg.of(err));
+            return;
+        }
+        java.time.LocalDate newDue = "EXTEND".equals(type) ? java.time.LocalDate.parse(dueRaw) : null;
+        var r = proposals.propose(id, a, type, newDue, memo == null || memo.isEmpty() ? null : memo);
+        switch (r) {
+            case OK -> Json.send(resp, 201, Msg.of("제안을 보냈어요. 상대가 수락하면 바뀌어요"));
+            case WAITING_EXISTS -> Json.send(resp, 409, Msg.of("이미 기다리는 제안이 있어요. 답을 받거나 철회한 뒤 다시 해 주세요"));
+            case NOT_ACTIVE -> Json.send(resp, 409, Msg.of("진행 중인 약속에만 제안할 수 있어요"));
+            default -> Json.send(resp, 404, Msg.of("영수증을 찾을 수 없어요"));
+        }
+    }
+
+    private void decide(HttpServletResponse resp, long me, long id, long pid, String what) throws IOException, SQLException {
+        Promise p = promises.find(id);
+        com.bolbbang.promise.ProposalDao.Actor a = p == null ? null : actor(p, me);
+        if (a == null) {
+            Json.send(resp, 404, Msg.of("영수증을 찾을 수 없어요"));
+            return;
+        }
+        var r = "withdraw".equals(what) ? proposals.withdraw(id, pid, a) : proposals.decide(id, pid, a, "approve".equals(what));
+        switch (r) {
+            case OK -> Json.send(resp, 200, Msg.of(switch (what) {
+                case "approve" -> "수락했어요";
+                case "reject" -> "거절했어요";
+                default -> "제안을 철회했어요";
+            }));
+            case NOT_ALLOWED -> Json.send(resp, 403, Msg.of("withdraw".equals(what) ? "내가 한 제안만 철회할 수 있어요" : "상대가 한 제안만 수락·거절할 수 있어요"));
+            case NOT_ACTIVE -> Json.send(resp, 409, Msg.of("이미 끝난 약속이에요"));
+            default -> Json.send(resp, 409, Msg.of("이미 처리된 제안이에요"));
+        }
     }
 
     /** 화면에 보낼 모양. 상태 라벨은 계산해서 붙임 (저장하지 않음) */

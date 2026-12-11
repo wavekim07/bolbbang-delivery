@@ -112,3 +112,6 @@ button, input { font: inherit; color: inherit; }
 .timeline li { position: relative; padding: 4px 0 10px 16px; font-size: 14px; display: grid; }
 .timeline li::before { content: ''; position: absolute; left: -6px; top: 9px; width: 10px; height: 10px; border-radius: 50%; background: var(--fur); }
 .timeline .at { font-size: 12px; color: var(--muted); }
+/* 제안 (F10) */
+.box.waiting { border-color: var(--warn); }
+.quote { margin: 6px 0; padding: 6px 10px; background: #fff6ee; border-radius: 10px; font-size: 14px; }

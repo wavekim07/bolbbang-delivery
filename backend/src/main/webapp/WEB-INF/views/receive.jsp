@@ -70,7 +70,34 @@
     <img class="sq yay" src="/squirrel/yay.png" alt="기뻐하는 다람쥐">
     <h1>도장 쾅! 약속 됐어요</h1>
     <p class="muted">이 링크로 다시 들어오면 약속 상태를 볼 수 있어요.</p>
+    <c:choose>
+      <c:when test="${param.answered == 'approved'}"><p class="notice">수락했어요. 영수증에 바로 반영됐어요.</p></c:when>
+      <c:when test="${param.answered == 'rejected'}"><p class="notice">거절했어요. 약속은 그대로예요.</p></c:when>
+      <c:when test="${param.answered == 'stale'}"><p class="notice">이미 처리됐거나 취소된 제안이에요.</p></c:when>
+    </c:choose>
     <%@ include file="_receipt.jspf" %>
+    <%-- F7: 보낸 사람의 제안에 비회원도 이 링크에서 답함 --%>
+    <c:if test="${not empty w}">
+      <div class="proposal">
+        <c:choose>
+          <c:when test="${w.byIssuer}">
+            <b>⏳ <c:out value="${w.proposerName}"/>님의 제안: "<c:out value="${w.text}"/>"</b>
+            <c:if test="${not empty w.memo}"><p class="quote">“<c:out value="${w.memo}"/>”</p></c:if>
+            <c:if test="${not empty error}"><p class="warn"><c:out value="${error}"/></p></c:if>
+            <form method="post" action="/r/${code}" class="row2">
+              <input type="hidden" name="proposalId" value="${w.id}">
+              <button class="btn primary" name="answer" value="approve">수락</button>
+              <button class="btn" name="answer" value="reject">거절</button>
+            </form>
+            <p class="muted small">가입하지 않아도 이 링크에서 답할 수 있어요</p>
+          </c:when>
+          <c:otherwise>
+            <b>⏳ 내 제안: "<c:out value="${w.text}"/>"</b>
+            <p class="muted small"><c:out value="${r.issuerName}"/>님의 답을 기다려요</p>
+          </c:otherwise>
+        </c:choose>
+      </div>
+    </c:if>
   </c:when>
   <c:when test="${r.status == 'GREETING'}">
     <img class="sq idle" src="/squirrel/idle.png" alt="다람쥐">
@@ -90,6 +117,22 @@
   </c:otherwise>
 </c:choose>
   <div class="foot"><a href="/">볼빵빵 배달부 앱으로 내 영수증 모아 보기 (가입, 선택)</a></div>
+  <%-- F7 신고: 모르는 사람이 보냈거나 불쾌한 내용일 때. 관리자(W3)가 숨김/기각 --%>
+  <c:if test="${not empty code}">
+    <c:choose>
+      <c:when test="${param.reported == '1'}"><p class="muted small">신고가 접수됐어요. 관리자가 확인할게요.</p></c:when>
+      <c:otherwise>
+        <details class="report">
+          <summary>이 영수증 신고하기</summary>
+          <form method="post" action="/r/${code}">
+            <button class="btn ghost" name="report" value="불쾌한 표현">불쾌한 표현</button>
+            <button class="btn ghost" name="report" value="모르는 사람">모르는 사람이 보냄</button>
+            <button class="btn ghost" name="report" value="스팸·광고">스팸·광고</button>
+          </form>
+        </details>
+      </c:otherwise>
+    </c:choose>
+  </c:if>
 </div>
 </body>
 </html>

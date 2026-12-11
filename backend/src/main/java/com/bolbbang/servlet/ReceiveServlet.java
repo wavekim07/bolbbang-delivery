@@ -19,10 +19,13 @@ import java.util.Map;
  * 받는 사람이 앱 없이 여는 수령 페이지 (F6). 링크 코드가 열쇠라 로그인 없이 열림.
  *  GET  /r/{code}  W1(수령 대기) 또는 W2(받은 뒤) 화면
  *  POST /r/{code}  choice=ACTIVE|GREETING|DECLINED, name=닉네임 → 처리 뒤 같은 주소로 다시 보냄(새로고침 중복 방지)
+ *  POST /r/{code}  answer=approve|reject, proposalId  → 보낸 사람의 제안에 받은 사람으로 답함 (F7, 비회원도)
+ *  POST /r/{code}  report=사유  → 신고 (F7, 관리자가 W3에서 처리)
  */
 @WebServlet("/r/*")
 public class ReceiveServlet extends HttpServlet {
     private final PromiseDao promises = new PromiseDao();
+    private final com.bolbbang.promise.ProposalDao proposals = new com.bolbbang.promise.ProposalDao();
 
     /** 카톡 미리보기 그림 주소에 쓸 공개 주소 (Vercel). 환경변수로 바꿀 수 있음 */
     private static String publicBase() {
@@ -65,6 +68,10 @@ public class ReceiveServlet extends HttpServlet {
             notFound(req, resp);
             return;
         }
+        if (req.getParameter("answer") != null || req.getParameter("report") != null) {
+            other(req, resp, code);
+            return;
+        }
         String choice = req.getParameter("choice");
         if (!"ACTIVE".equals(choice) && !"GREETING".equals(choice) && !"DECLINED".equals(choice)) {
             resp.sendError(400);
@@ -98,12 +105,80 @@ public class ReceiveServlet extends HttpServlet {
         }
     }
 
+    /** 제안 답하기·신고 */
+    private void other(HttpServletRequest req, HttpServletResponse resp, String code) throws ServletException, IOException {
+        try {
+            Promise p = promises.findByCode(code);
+            if (p == null || p.hidden()) {
+                notFound(req, resp);
+                return;
+            }
+            Long me = Auth.memberId(req);
+            if (req.getParameter("report") != null) {
+                String reason = req.getParameter("report").strip();
+                if (!java.util.Set.of("불쾌한 표현", "모르는 사람", "스팸·광고", "기타").contains(reason)) {
+                    resp.sendError(400);
+                    return;
+                }
+                promises.report(p.id(), me, reason);
+                resp.sendRedirect(req.getContextPath() + "/r/" + code + "?reported=1");
+                return;
+            }
+            if (me != null && me == p.issuerId()) {
+                resp.setStatus(400);
+                render(req, resp, p, "보낸 사람은 앱에서 답해 주세요");
+                return;
+            }
+            long pid;
+            try {
+                pid = Long.parseLong(req.getParameter("proposalId"));
+            } catch (NumberFormatException e) {
+                resp.sendError(400);
+                return;
+            }
+            String answer = req.getParameter("answer");
+            if (!"approve".equals(answer) && !"reject".equals(answer)) {
+                resp.sendError(400);
+                return;
+            }
+            // 링크를 가진 사람 = 받은 사람 쪽. 로그인한 그 회원이면 회원으로, 아니면 받은 사람 이름으로 기록
+            Long memberId = me != null && me.equals(p.receiverId()) ? me : null;
+            var actor = new com.bolbbang.promise.ProposalDao.Actor(
+                    com.bolbbang.promise.ProposalDao.Side.RECEIVER, memberId, memberId == null ? p.receiverName() : null);
+            var result = proposals.decide(p.id(), pid, actor, "approve".equals(answer));
+            String flag = result != com.bolbbang.promise.ProposalDao.Result.OK ? "stale"
+                    : "approve".equals(answer) ? "approved" : "rejected";
+            resp.sendRedirect(req.getContextPath() + "/r/" + code + "?answered=" + flag);
+        } catch (SQLException e) {
+            log("수령 페이지 처리 DB 오류", e);
+            resp.sendError(500);
+        }
+    }
+
     private void render(HttpServletRequest req, HttpServletResponse resp, Promise p, String error)
             throws ServletException, IOException {
         Map<String, Object> view = ReceiptView.of(p);
         Long me = Auth.memberId(req);
         HttpSession s = req.getSession(false);
         req.setAttribute("r", view);
+        try {
+            com.bolbbang.promise.ProposalDao.Waiting w = proposals.waiting(p.id());
+            if (w != null) {
+                Map<String, Object> wv = new java.util.HashMap<>();
+                wv.put("id", w.id());
+                wv.put("byIssuer", w.proposerSide() == com.bolbbang.promise.ProposalDao.Side.ISSUER);
+                wv.put("proposerName", w.proposerName());
+                wv.put("text", switch (w.type()) {
+                    case "EXTEND" -> "날짜를 " + ReceiptView.date(w.newDueDate()) + "로 바꾸기";
+                    case "DONE" -> "약속 지켰어요";
+                    default -> "이번 약속 끝내기";
+                });
+                wv.put("memo", w.memo());
+                req.setAttribute("w", wv);
+            }
+        } catch (SQLException e) {
+            log("제안 조회 실패", e);
+        }
         req.setAttribute("code", p.code());
         req.setAttribute("error", error);
         req.setAttribute("mine", me != null && me == p.issuerId());

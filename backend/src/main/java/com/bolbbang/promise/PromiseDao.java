@@ -251,6 +251,17 @@ public class PromiseDao {
         }
     }
 
+    /** 신고 (F7): 비회원이면 reporter_id 없이 */
+    public void report(long promiseId, Long reporterId, String reason) throws SQLException {
+        try (Connection c = Db.get(); PreparedStatement ps = c.prepareStatement(
+                "INSERT INTO reports (promise_id, reporter_id, reason) VALUES (?,?,?)")) {
+            ps.setLong(1, promiseId);
+            if (reporterId == null) ps.setNull(2, Types.BIGINT); else ps.setLong(2, reporterId);
+            ps.setString(3, reason);
+            ps.executeUpdate();
+        }
+    }
+
     /** 보내기 취소: 내가 보냈고 아직 수령 대기일 때만. 바뀐 줄이 없으면 false */
     public boolean cancel(long promiseId, long issuerId) throws SQLException {
         try (Connection c = Db.get()) {

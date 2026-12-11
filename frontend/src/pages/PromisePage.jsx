@@ -1,26 +1,30 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { api } from '../api/client.js'
 import Squirrel from '../components/Squirrel.jsx'
 import Receipt from '../components/Receipt.jsx'
+import ProposalBox from '../components/ProposalBox.jsx'
 
 // 이력 action → 화면 문구
 const ACTION = {
   ISSUE: '발행', CANCEL: '보내기 취소', ACCEPT: '수령 (약속으로)', GREET: '수령 (인사로만)', DECLINE: '받지 않음',
+  PROPOSE_DONE: '"지켰어요" 제안', PROPOSE_EXTEND: '날짜 바꾸기 제안', PROPOSE_CLOSE: '끝내기 제안',
+  APPROVE: '수락', REJECT: '거절', WITHDRAW: '제안 철회',
 }
 
 const POSE = { '확인 필요': 'worry', '삼켜버렸어요': 'gulp', 반송: 'worry', '보내기 취소': 'worry', 지켰어요: 'yay', '수령 대기': 'run' }
 
-// S6 영수증 상세 (F9). 제안(지켰어요·날짜 바꾸기·끝내기)은 F10에서 연결
+// S6 영수증 상세 (F9) + 제안 (F10)
 export default function PromisePage() {
   const { id } = useParams()
   const [p, setP] = useState(null)
   const [error, setError] = useState('')
   const [copied, setCopied] = useState(false)
 
-  useEffect(() => {
+  const load = useCallback(() => {
     api(`/promises/${id}`).then(setP).catch((e) => setError(e.message))
   }, [id])
+  useEffect(load, [load])
 
   if (error) return <section className="page center"><Squirrel pose="worry" size={120} /><p className="warn">{error}</p><Link to="/">홈으로</Link></section>
   if (!p) return <section className="page center"><p className="muted">영수증을 꺼내는 중…</p></section>
@@ -52,25 +56,14 @@ export default function PromisePage() {
         </div>
       )}
 
-      {p.status === 'ACTIVE' && (
-        <div className="box">
-          <b>약속을 바꾸려면</b>
-          <p className="muted small">모든 버튼은 "제안"이고 상대가 수락해야 바뀌어요.</p>
-          <div className="grid3">
-            <button type="button" className="btn" disabled>지켰어요</button>
-            <button type="button" className="btn" disabled>날짜 바꾸기</button>
-            <button type="button" className="btn" disabled>끝내기</button>
-          </div>
-          <p className="muted small">제안 기능은 곧 열려요</p>
-        </div>
-      )}
+      <ProposalBox p={p} onChange={load} />
 
       <h2 className="h2">이력</h2>
       <ol className="timeline">
         {p.events.map((e, i) => (
           <li key={i}>
             <span className="at">{e.at}</span>
-            <span><b>{e.actor}</b> {ACTION[e.action] ?? e.action}</span>
+            <span><b>{e.actor}</b> {ACTION[e.action] ?? e.action}{e.memo ? ` · “${e.memo}”` : ''}</span>
           </li>
         ))}
       </ol>
