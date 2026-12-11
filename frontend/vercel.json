@@ -1,7 +1,7 @@
 {
   "rewrites": [
-    { "source": "/api/:path*", "destination": "https://RAILWAY_주소/api/:path*" },
-    { "source": "/r/:path*", "destination": "https://RAILWAY_주소/r/:path*" },
+    { "source": "/api/:path*", "destination": "https://bolbbang-delivery-production.up.railway.app/api/:path*" },
+    { "source": "/r/:path*", "destination": "https://bolbbang-delivery-production.up.railway.app/r/:path*" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }
