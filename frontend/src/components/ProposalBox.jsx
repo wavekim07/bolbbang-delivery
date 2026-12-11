@@ -32,7 +32,13 @@ export default function ProposalBox({ p, onChange }) {
       setNewDueDate('')
       onChange()
     } catch (e) {
-      setError(e.message)
+      // 다른 화면에서 먼저 처리된 경우: 최신 상태를 다시 불러오고 알려 줌 (12-11 GPT 검토)
+      if (e.status === 409) {
+        onChange()
+        setError(`${e.message} · 최신 상태를 불러왔어요`)
+      } else {
+        setError(e.message)
+      }
     } finally {
       setBusy(false)
     }

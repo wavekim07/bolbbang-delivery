@@ -70,7 +70,7 @@ export default function GulpBox({ p, onChange, onSpit }) {
           {mode === 'close' ? '정말 닫을까요?' : '조용히 닫기'}
         </button>
       </div>
-      {mode === 'close' && <p className="muted small">내 영수증함에서만 사라져요. 상대에게는 알리지 않아요.</p>}
+      {mode === 'close' && <p className="muted small">내 영수증함에서만 사라지고 상대 화면에는 그대로 남아요. 상대에게 알리지 않고, 되돌릴 수 없어요.</p>}
       {error && <p className="warn small">{error}</p>}
     </div>
   )

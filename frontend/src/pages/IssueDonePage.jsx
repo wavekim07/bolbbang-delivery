@@ -91,6 +91,7 @@ export default function IssueDonePage() {
             <FlyEnvelope key={flyKey} show={flyKey > 0} />
           </button>
           <p className="muted small">카톡에 붙여 넣으면 "{shareText}"로 보여요</p>
+          <p className="link-warn">이 링크를 가진 사람은 이 약속에 답할 수 있어요. {p.receiverName}님에게만 보내 주세요. 잘못 보냈다면 받기 전에 "보내기 취소"를 누르면 돼요.</p>
           <div className="grid2 gap-top">
             <button type="button" className="btn fly-host" onClick={share}>다시 공유</button>
             <button type="button" className={`btn ${confirmCancel ? 'danger' : ''}`} onClick={cancel}>

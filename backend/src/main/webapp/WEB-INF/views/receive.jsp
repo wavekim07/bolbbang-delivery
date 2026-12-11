@@ -52,14 +52,15 @@
         <p class="muted">내가 보낸 영수증이에요. 이 링크를 상대에게 보내 주세요.</p>
       </c:when>
       <c:otherwise>
-        <p class="to"><b><c:out value="${r.receiverName}"/></b>님 앞으로 온 영수증이에요</p>
+        <p class="to">${who}님이 <b><c:out value="${r.receiverName}"/></b>님 앞으로 보낸 영수증이에요</p>
         <form method="post" action="/r/${code}">
           <c:if test="${not empty error}"><p class="warn" role="alert"><c:out value="${error}"/></p></c:if>
           <button class="btn primary" name="choice" value="ACTIVE">약속으로 남기기</button>
           <button class="btn" name="choice" value="GREETING">인사로만 남기기</button>
           <button class="btn ghost" name="choice" value="DECLINED">이번엔 받지 않기</button>
         </form>
-        <p class="muted small">반송 기한: ${r.returnUntil}까지 · 가입하지 않아도 돼요</p>
+        <p class="muted small">내게 온 게 아니면 "이번엔 받지 않기"를 눌러 주세요 (이름은 보낸 사람이 적은 거예요)</p>
+        <p class="muted small">반송 기한: ${r.returnUntil}까지 · 앱 설치·가입 없이 답할 수 있어요</p>
       </c:otherwise>
     </c:choose>
   </c:when>
