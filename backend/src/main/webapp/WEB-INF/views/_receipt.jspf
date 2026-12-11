@@ -1,5 +1,21 @@
 <%-- 영수증 모양 (W1·W2 공통) --%>
 <div class="receipt">
+  <%-- 둥근 도장: 바깥 이름, 가운데 상태, 아래 날짜. 약속(ACTIVE)이면 쾅 찍히는 움직임 --%>
+  <svg class="stamp ${r.stampWord == '접수' || r.stampWord == '취소' || r.stampWord == '반송' || r.stampWord == '사양' ? 'faded' : ''} ${r.status == 'ACTIVE' ? 'bang' : ''}" viewBox="0 0 100 100" width="92" height="92" role="img" aria-label="볼빵빵 우체국 도장">
+    <defs>
+      <path id="stampArc" d="M 18 50 A 32 32 0 0 1 82 50"/>
+      <filter id="stampInk"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="1.6"/></filter>
+    </defs>
+    <g filter="url(#stampInk)" fill="none" stroke="currentColor">
+      <circle cx="50" cy="50" r="45" stroke-width="3.5"/>
+      <circle cx="50" cy="50" r="30" stroke-width="1.6"/>
+      <text fill="currentColor" stroke="none" font-size="11" font-weight="800" letter-spacing="1"><textPath href="#stampArc" startOffset="50%" text-anchor="middle">볼빵빵 우체국</textPath></text>
+      <text x="50" y="56" fill="currentColor" stroke="none" font-size="${r.stampWord.length() > 1 ? 17 : 22}" font-weight="900" text-anchor="middle"><c:out value="${r.stampWord}"/></text>
+      <text x="50" y="88" fill="currentColor" stroke="none" font-size="8" font-weight="700" text-anchor="middle"><c:out value="${r.stampDate}"/></text>
+      <text x="20" y="72" fill="currentColor" stroke="none" font-size="9">★</text>
+      <text x="72" y="72" fill="currentColor" stroke="none" font-size="9">★</text>
+    </g>
+  </svg>
   <b>볼빵빵 영수증</b>
   <div>No. <c:out value="${r.no}"/></div>
   <div class="cut"></div>

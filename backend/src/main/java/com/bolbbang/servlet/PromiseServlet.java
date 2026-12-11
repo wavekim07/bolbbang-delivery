@@ -141,6 +141,8 @@ public class PromiseServlet extends HttpServlet {
         out.put("status", p.status());
         out.put("returned", "PENDING".equals(p.status())
                 && Kst.now().isAfter(p.createdAt().plusDays(p.returnDays())));
+        out.put("stampWord", com.bolbbang.promise.ReceiptView.stampWord(p, Kst.now()));
+        out.put("stampDate", com.bolbbang.promise.ReceiptView.stampDate(p));
         out.put("createdAt", p.createdAt().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")));
         // 링크 코드는 보낸 사람에게만 (다시 공유용)
         if (p.issuerId() == me) out.put("code", p.code());

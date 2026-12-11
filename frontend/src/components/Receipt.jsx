@@ -1,3 +1,4 @@
+import Stamp from './Stamp.jsx'
 // 볼빵빵 영수증 모양 (S5·S6에서 같이 씀). 받은 데이터만 글자로 넣음 (HTML로 넣지 않음)
 const STATUS = {
   PENDING: '수령 대기', CANCELED: '보내기 취소', GREETING: '인사로만', DECLINED: '받지 않음',
@@ -11,10 +12,11 @@ function formatDate(iso) {
   return `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10))}(${day})`
 }
 
-export default function Receipt({ p }) {
+export default function Receipt({ p, animateStamp = false }) {
   const status = p.returned ? '반송' : STATUS[p.status] ?? p.status
   return (
     <div className="receipt">
+      {p.stampWord && <Stamp word={p.stampWord} date={p.stampDate} animate={animateStamp} />}
       <b>볼빵빵 영수증</b>
       <div>No. {p.no}</div>
       <div className="cut" />

@@ -41,6 +41,28 @@ public final class ReceiptView {
         };
     }
 
+    /** 도장 가운데 글자 (상태를 한 글자~두 글자로) */
+    public static String stampWord(Promise p, LocalDateTime now) {
+        if (returned(p, now)) return "반송";
+        return switch (p.status()) {
+            case "PENDING" -> "접수";
+            case "ACTIVE" -> "약속";
+            case "GREETING" -> "인사";
+            case "DECLINED" -> "사양";
+            case "CANCELED" -> "취소";
+            case "DONE" -> "지킴";
+            case "CLOSED" -> "끝";
+            case "SETTLED" -> "퉁";
+            default -> "";
+        };
+    }
+
+    /** 도장 날짜: 받았으면 받은 날, 아니면 보낸 날 */
+    public static String stampDate(Promise p) {
+        LocalDateTime t = p.acceptedAt() != null ? p.acceptedAt() : p.createdAt();
+        return t.format(DateTimeFormatter.ofPattern("yyyy.MM.dd"));
+    }
+
     public static Map<String, Object> of(Promise p) {
         LocalDateTime now = Kst.now();
         Map<String, Object> m = new LinkedHashMap<>();
@@ -54,6 +76,8 @@ public final class ReceiptView {
         m.put("status", p.status());
         m.put("state", state(p, now));
         m.put("returned", returned(p, now));
+        m.put("stampWord", stampWord(p, now));
+        m.put("stampDate", stampDate(p));
         m.put("returnUntil", date(p.createdAt().plusDays(p.returnDays()).toLocalDate()));
         return m;
     }
