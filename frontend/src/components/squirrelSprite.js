@@ -14,14 +14,14 @@ export const SPRITE = `
  <g id="earL"><path class="o fur" d="M58 60 C52 42 54 26 62 24 C70 24 82 38 86 50 Z"/><path d="M64 52 C62 42 63 34 66 33 C70 34 76 42 78 50 Z" fill="#efb9a0"/></g>
  <g id="earR"><path class="o fur" d="M130 50 C134 38 146 24 154 24 C162 26 164 42 158 60 Z"/><path d="M138 50 C140 42 146 34 150 33 C153 34 154 42 152 52 Z" fill="#efb9a0"/></g>
  <g id="headShape">
-  <path class="o fur" d="M108 44 C147 44 170 66 172 96 C174 128 148 148 108 148 C68 148 42 128 44 96 C46 66 69 44 108 44 Z"/>
-  <ellipse class="cream" cx="70" cy="118" rx="21" ry="16"/><ellipse class="cream" cx="146" cy="118" rx="21" ry="16"/>
-  <ellipse cx="66" cy="112" rx="10" ry="6" fill="#f2a08c" opacity=".6"/><ellipse cx="150" cy="112" rx="10" ry="6" fill="#f2a08c" opacity=".6"/>
-  <path d="M60 110 l3 -2 M64 113 l3 -2 M148 110 l3 2 M152 113 l3 2" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".7"/>
-  <ellipse class="cream" cx="108" cy="116" rx="13" ry="12"/>
-  <path d="M103.5 107 q4.5 -2 9 0 q-1 4 -4.5 5 q-3.5 -1 -4.5 -5 Z" fill="#3a2a1e" stroke="#3a2a1e" stroke-width="1.6" stroke-linejoin="round"/>
-  <path class="ln" d="M108 112 v2.5 M101 114 q3.5 3 7 0 q3.5 3 7 0" stroke-width="2.2"/>
-  <path d="M104 117 h4 v6 q-2 1 -4 0 Z M108 117 h4 v5.5 q-2 1 -4 0 Z" fill="#fff" stroke="#3a2a1e" stroke-width="2" stroke-linejoin="round"/>
+  <path class="o fur" d="M108 44 C147 44 167 64 169 88 C184 100 186 134 162 146 C146 154 128 154 108 154 C88 154 70 154 54 146 C30 134 32 100 47 88 C49 64 69 44 108 44 Z"/>
+  <ellipse class="cream" cx="64" cy="122" rx="26" ry="21"/><ellipse class="cream" cx="152" cy="122" rx="26" ry="21"/>
+  <ellipse cx="58" cy="114" rx="11" ry="6.5" fill="#f2a08c" opacity=".65"/><ellipse cx="158" cy="114" rx="11" ry="6.5" fill="#f2a08c" opacity=".65"/>
+  <path d="M52 112 l3 -2 M56 115 l3 -2 M157 112 l3 2 M161 115 l3 2" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".7"/>
+  <ellipse class="cream" cx="108" cy="118" rx="12" ry="11"/>
+  <path d="M103.5 109 q4.5 -2 9 0 q-1 4 -4.5 5 q-3.5 -1 -4.5 -5 Z" fill="#3a2a1e" stroke="#3a2a1e" stroke-width="1.6" stroke-linejoin="round"/>
+  <path class="ln" d="M108 114 v2 M101 116.5 q3.5 3 7 0 q3.5 3 7 0" stroke-width="2.2"/>
+  <path d="M104 119 h4 v5.5 q-2 1 -4 0 Z M108 119 h4 v5 q-2 1 -4 0 Z" fill="#fff" stroke="#3a2a1e" stroke-width="2" stroke-linejoin="round"/>
  </g>
  <g id="bagStrap"><path d="M78 138 Q110 156 144 182" fill="none" stroke="#3a2a1e" stroke-width="7" stroke-linecap="round"/><path d="M78 138 Q110 156 144 182" fill="none" stroke="#c96a4f" stroke-width="3.5" stroke-linecap="round"/></g>
  <g id="bag"><g transform="translate(128 172) scale(.82)">
@@ -32,14 +32,14 @@ export const SPRITE = `
   <circle cx="22" cy="24" r="2.4" fill="#3a2a1e"/>
  </g></g>
  <g id="headStuffed">
-  <path class="o fur" d="M108 44 C147 44 167 64 169 88 C184 100 186 134 162 146 C146 154 128 154 108 154 C88 154 70 154 54 146 C30 134 32 100 47 88 C49 64 69 44 108 44 Z"/>
-  <ellipse class="cream" cx="64" cy="122" rx="26" ry="21"/><ellipse class="cream" cx="152" cy="122" rx="26" ry="21"/>
-  <ellipse cx="58" cy="114" rx="11" ry="6.5" fill="#f2a08c" opacity=".65"/><ellipse cx="158" cy="114" rx="11" ry="6.5" fill="#f2a08c" opacity=".65"/>
-  <path d="M52 112 l3 -2 M56 115 l3 -2 M157 112 l3 2 M161 115 l3 2" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".7"/>
-  <ellipse class="cream" cx="108" cy="118" rx="12" ry="11"/>
-  <path d="M103.5 109 q4.5 -2 9 0 q-1 4 -4.5 5 q-3.5 -1 -4.5 -5 Z" fill="#3a2a1e" stroke="#3a2a1e" stroke-width="1.6" stroke-linejoin="round"/>
-  <path class="ln" d="M108 114 v2 M102 117 q6 3 12 0" stroke-width="2.2"/>
-  <g transform="rotate(18 118 121)"><path d="M113 118 h13 v9 l-2.2 -1.8 l-2.2 1.8 l-2.2 -1.8 l-2.2 1.8 l-2.2 -1.8 l-2 1.8 Z" fill="#fffdf8" stroke="#3a2a1e" stroke-width="2" stroke-linejoin="round"/><path d="M116 121.5 h7" stroke="#3a2a1e" stroke-width="1.3" opacity=".6"/></g>
+  <path class="o fur" d="M108 44 C147 44 166 62 168 84 C192 94 198 138 168 152 C150 160 130 160 108 160 C86 160 66 160 48 152 C18 138 24 94 48 84 C50 62 69 44 108 44 Z"/>
+  <g class="cheekL"><ellipse class="cream" cx="60" cy="126" rx="28" ry="24"/><ellipse cx="50" cy="116" rx="13" ry="7.5" fill="#f29a86" opacity=".75"/><path d="M42 112 l4 -3 M47 116 l4 -3" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".8"/></g>
+  <g class="cheekR"><ellipse class="cream" cx="156" cy="126" rx="28" ry="24"/><ellipse cx="166" cy="116" rx="13" ry="7.5" fill="#f29a86" opacity=".75"/><path d="M169 112 l4 3 M174 116 l4 3" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".8"/></g>
+  <ellipse class="cream" cx="108" cy="120" rx="11" ry="10"/>
+  <path d="M104 111.5 q4 -1.8 8 0 q-1 3.5 -4 4.5 q-3 -1 -4 -4.5 Z" fill="#3a2a1e" stroke="#3a2a1e" stroke-width="1.6" stroke-linejoin="round"/>
+  <path class="ln" d="M103 120 q5 3 10 0" stroke-width="2.2"/>
+  <g transform="rotate(20 117 123)"><path d="M112 120 h12 v8.5 l-2 -1.7 l-2 1.7 l-2 -1.7 l-2 1.7 l-2 -1.7 l-2 1.7 Z" fill="#fffdf8" stroke="#3a2a1e" stroke-width="2" stroke-linejoin="round"/><path d="M115 123.5 h6" stroke="#3a2a1e" stroke-width="1.3" opacity=".6"/></g>
+  <path class="ln puff" d="M10 110 l-7 -3 M8 126 h-8 M10 142 l-7 3 M206 110 l7 -3 M208 126 h8 M206 142 l7 3" stroke-width="2.4" opacity=".55"/>
  </g>
  <g id="cap"><g transform="rotate(-7 108 50)">
   <path d="M82 52 C80 34 94 24 108 24 C122 24 136 34 134 52 Z" fill="#d9705a" stroke="#3a2a1e" stroke-width="3.2" stroke-linejoin="round"/>
@@ -63,8 +63,8 @@ export const SPRITE = `
   <ellipse class="o fur" cx="86" cy="206" rx="16" ry="7"/><ellipse class="o fur" cx="132" cy="206" rx="16" ry="7"/>
   <path class="o fur" d="M86 156 C78 162 80 172 90 170 Z"/><path class="o fur" d="M132 156 C140 162 138 172 128 170 Z"/>
   <g class="bag"><use href="#bag"/></g>
-  <use href="#earL"/><g class="ear"><use href="#earR"/></g><use href="#headShape"/><use href="#cap"/>
-  <g class="eye"><use href="#eyes"/></g><use href="#lids"/>
+  <g class="headwrap" transform="translate(108 152) scale(.88) translate(-108 -152)" style="transform-box:view-box"><use href="#earL"/><g class="ear"><use href="#earR"/></g><use href="#headShape"/><use href="#cap"/>
+  <g class="eye"><use href="#eyes"/></g><use href="#lids"/></g>
  </g>
 </g></symbol>
 <symbol id="pose-run" viewBox="0 0 240 230"><g class="run">
@@ -79,8 +79,8 @@ export const SPRITE = `
   </g>
   <path class="o fur" d="M80 150 C90 144 98 150 94 158 C88 162 82 158 80 150 Z"/><path class="o fur" d="M140 150 C130 144 122 150 126 158 C132 162 138 158 140 150 Z"/>
   <g class="bag"><use href="#bag"/></g>
-  <use href="#earL"/><use href="#earR"/><use href="#headShape"/><use href="#cap"/>
-  <g class="eye"><use href="#eyes"/></g><use href="#lids"/>
+  <g class="headwrap" transform="translate(108 152) scale(.88) translate(-108 -152)" style="transform-box:view-box"><use href="#earL"/><use href="#earR"/><use href="#headShape"/><use href="#cap"/>
+  <g class="eye"><use href="#eyes"/></g><use href="#lids"/></g>
  </g>
 </g></symbol>
 <symbol id="pose-worry" viewBox="0 0 240 230"><g class="worry">
@@ -94,8 +94,8 @@ export const SPRITE = `
   </g>
   <path class="o fur" d="M84 152 C94 146 100 152 96 160 C90 164 84 160 84 152 Z"/><path class="o fur" d="M136 152 C126 146 120 152 124 160 C130 164 136 160 136 152 Z"/>
   <g class="bag"><use href="#bag"/></g>
-  <use href="#earL"/><use href="#earR"/><use href="#headShape"/><use href="#cap"/>
-  <g class="eye"><use href="#eyes"/></g><use href="#lids"/>
+  <g class="headwrap" transform="translate(108 152) scale(.88) translate(-108 -152)" style="transform-box:view-box"><use href="#earL"/><use href="#earR"/><use href="#headShape"/><use href="#cap"/>
+  <g class="eye"><use href="#eyes"/></g><use href="#lids"/></g>
   <g class="sweat"><path d="M160 62 q6 10 0 15 q-8 -5 0 -15 Z" fill="#cfe8f5" stroke="#3a2a1e" stroke-width="2.4" stroke-linejoin="round"/></g>
  </g>
 </g></symbol>
@@ -106,8 +106,8 @@ export const SPRITE = `
   <ellipse class="o fur" cx="86" cy="206" rx="16" ry="7"/><ellipse class="o fur" cx="132" cy="206" rx="16" ry="7"/>
   <path class="o fur" d="M132 156 C140 162 138 172 128 170 Z"/>
   <g class="bag"><use href="#bag"/></g>
-  <use href="#earL"/><use href="#earR"/><use href="#headShape"/><use href="#cap"/>
-  <g class="eye"><use href="#eyes"/></g><use href="#lids"/>
+  <g class="headwrap" transform="translate(108 152) scale(.88) translate(-108 -152)" style="transform-box:view-box"><use href="#earL"/><use href="#earR"/><use href="#headShape"/><use href="#cap"/>
+  <g class="eye"><use href="#eyes"/></g><use href="#lids"/></g>
   <g class="arm">
    <path class="o fur" d="M82 150 C64 136 48 112 46 90 C48 82 60 82 60 92 C62 110 78 130 92 140 Z"/>
    <g transform="translate(50 66)">
@@ -119,15 +119,15 @@ export const SPRITE = `
   </g>
  </g>
 </g></symbol>
-<symbol id="pose-gulp" viewBox="0 0 240 230"><g class="idle">
+<symbol id="pose-gulp" viewBox="0 0 240 230"><g class="idle gulp">
  <ellipse class="shadow" cx="112" cy="210" rx="56" ry="7"/>
  <g class="whole">
   <g class="tail"><use href="#tailShape"/></g><use href="#torso"/><use href="#bagStrap"/>
   <ellipse class="o fur" cx="86" cy="206" rx="16" ry="7"/><ellipse class="o fur" cx="132" cy="206" rx="16" ry="7"/>
   <path class="o fur" d="M86 156 C78 162 80 172 90 170 Z"/><path class="o fur" d="M132 156 C140 162 138 172 128 170 Z"/>
   <g class="bag"><use href="#bag"/></g>
-  <use href="#earL"/><g class="ear"><use href="#earR"/></g><use href="#headStuffed"/><use href="#cap"/>
-  <g class="eye"><use href="#eyes"/></g><use href="#lids"/>
+  <g class="headwrap" transform="translate(108 152) scale(.88) translate(-108 -152)" style="transform-box:view-box"><use href="#earL"/><g class="ear"><use href="#earR"/></g><use href="#headStuffed"/><use href="#cap"/>
+  <g class="eye"><use href="#eyes"/></g><use href="#lids"/></g>
  </g>
 <text x="8" y="66" font-size="18" font-weight="700" fill="#a8673a" font-family="Noto Sans CJK KR">꿀꺽</text></g></symbol>
 `

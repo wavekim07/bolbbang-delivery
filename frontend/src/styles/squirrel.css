@@ -54,3 +54,9 @@
 .run .bag{animation:bagBounce .4s ease-in-out infinite}
 @keyframes bagBounce{0%,100%{transform:rotate(-4deg) translateY(0)}50%{transform:rotate(6deg) translateY(-4px)}}
 .yay .bag{animation:bagBounce .8s ease-in-out infinite}
+
+/* 꿀꺽: 빵빵한 볼이 오물오물 (볼만 부풀었다 줄었다, 표정은 그대로) */
+.gulp .cheekL{transform-origin:100% 50%;animation:chew 1.1s ease-in-out infinite}
+.gulp .cheekR{transform-origin:0% 50%;animation:chew 1.1s ease-in-out infinite .1s}
+@keyframes chew{0%,100%{transform:scale(1)}40%{transform:scale(1.07,1.03)}60%{transform:scale(.97,1)}}
+.gulp .puff{animation:spark 1.1s infinite}
