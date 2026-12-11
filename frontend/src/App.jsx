@@ -1,5 +1,4 @@
 import { BrowserRouter, Routes, Route } from 'react-router'
-import { SquirrelSprite } from './components/Squirrel.jsx'
 import TabLayout from './components/TabLayout.jsx'
 import { AuthProvider } from './auth/AuthContext.jsx'
 import RequireAuth from './auth/RequireAuth.jsx'
@@ -14,7 +13,6 @@ export default function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
-        <SquirrelSprite />
         <Routes>
           <Route path="/login" element={<LoginPage />} />
           <Route element={<RequireAuth />}>

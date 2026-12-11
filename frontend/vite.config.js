@@ -7,7 +7,7 @@ export default defineConfig({
   server: {
     proxy: {
       '/api': 'http://localhost:8080',
-      '/r': 'http://localhost:8080',
+      '^/r/': 'http://localhost:8080', // /recap 까지 넘기지 않게 /r/ 로만
     },
   },
 })

@@ -1,27 +1,19 @@
-import { SPRITE } from './squirrelSprite.js'
+import idle from '../assets/squirrel/idle.png'
+import run from '../assets/squirrel/run.png'
+import worry from '../assets/squirrel/worry.png'
+import yay from '../assets/squirrel/yay.png'
+import gulp from '../assets/squirrel/gulp.png'
 import '../styles/squirrel.css'
 
-// 앱 맨 위에 한 번만 넣는 그림 묶음
-export function SquirrelSprite() {
-  return (
-    <svg className="sq-sprite" width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true">
-      <defs dangerouslySetInnerHTML={{ __html: SPRITE }} />
-    </svg>
-  )
-}
+// 다람쥐 그림 v1.0: 파도김이 GPT로 그린 5자세를 잘라 배경만 투명하게 만든 PNG.
+// 움직임은 CSS로 몸 전체에 줌 (자세마다 다르게).
+const IMG = { idle, run, worry, yay, gulp }
 
 // pose: idle(기본) · run(배달) · worry(걱정) · yay(축하) · gulp(삼켜버렸어요)
 export default function Squirrel({ pose = 'idle', size = 120, label }) {
   return (
-    <svg
-      className="squirrel"
-      viewBox="0 0 240 230"
-      width={size}
-      height={size * 230 / 240}
-      role="img"
-      aria-label={label ?? '다람쥐'}
-    >
-      <use href={`#pose-${pose}`} />
-    </svg>
+    <span className={`squirrel sq-${pose}`} style={{ width: size, height: size }}>
+      <img src={IMG[pose] ?? idle} width={size} height={size} alt={label ?? '다람쥐'} draggable="false" />
+    </span>
   )
 }
