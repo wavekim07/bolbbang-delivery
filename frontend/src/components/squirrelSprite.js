@@ -31,6 +31,16 @@ export const SPRITE = `
   <path d="M14 8 l8 5.5 l8 -5.5" fill="none" stroke="#3a2a1e" stroke-width="1.6" stroke-linejoin="round"/>
   <circle cx="22" cy="24" r="2.4" fill="#3a2a1e"/>
  </g></g>
+ <g id="headStuffed">
+  <path class="o fur" d="M108 44 C147 44 167 64 169 88 C184 100 186 134 162 146 C146 154 128 154 108 154 C88 154 70 154 54 146 C30 134 32 100 47 88 C49 64 69 44 108 44 Z"/>
+  <ellipse class="cream" cx="64" cy="122" rx="26" ry="21"/><ellipse class="cream" cx="152" cy="122" rx="26" ry="21"/>
+  <ellipse cx="58" cy="114" rx="11" ry="6.5" fill="#f2a08c" opacity=".65"/><ellipse cx="158" cy="114" rx="11" ry="6.5" fill="#f2a08c" opacity=".65"/>
+  <path d="M52 112 l3 -2 M56 115 l3 -2 M157 112 l3 2 M161 115 l3 2" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".7"/>
+  <ellipse class="cream" cx="108" cy="118" rx="12" ry="11"/>
+  <path d="M103.5 109 q4.5 -2 9 0 q-1 4 -4.5 5 q-3.5 -1 -4.5 -5 Z" fill="#3a2a1e" stroke="#3a2a1e" stroke-width="1.6" stroke-linejoin="round"/>
+  <path class="ln" d="M108 114 v2 M102 117 q6 3 12 0" stroke-width="2.2"/>
+  <g transform="rotate(18 118 121)"><path d="M113 118 h13 v9 l-2.2 -1.8 l-2.2 1.8 l-2.2 -1.8 l-2.2 1.8 l-2.2 -1.8 l-2 1.8 Z" fill="#fffdf8" stroke="#3a2a1e" stroke-width="2" stroke-linejoin="round"/><path d="M116 121.5 h7" stroke="#3a2a1e" stroke-width="1.3" opacity=".6"/></g>
+ </g>
  <g id="cap"><g transform="rotate(-7 108 50)">
   <path d="M82 52 C80 34 94 24 108 24 C122 24 136 34 134 52 Z" fill="#d9705a" stroke="#3a2a1e" stroke-width="3.2" stroke-linejoin="round"/>
   <path d="M90 34 q8 -6 16 -6" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".45"/>
@@ -116,7 +126,7 @@ export const SPRITE = `
   <ellipse class="o fur" cx="86" cy="206" rx="16" ry="7"/><ellipse class="o fur" cx="132" cy="206" rx="16" ry="7"/>
   <path class="o fur" d="M86 156 C78 162 80 172 90 170 Z"/><path class="o fur" d="M132 156 C140 162 138 172 128 170 Z"/>
   <g class="bag"><use href="#bag"/></g>
-  <use href="#earL"/><g class="ear"><use href="#earR"/></g><circle class="o fur" cx="52" cy="116" r="21"/><circle class="o fur" cx="164" cy="116" r="21"/><use href="#headShape"/><use href="#cap"/>
+  <use href="#earL"/><g class="ear"><use href="#earR"/></g><use href="#headStuffed"/><use href="#cap"/>
   <g class="eye"><use href="#eyes"/></g><use href="#lids"/>
  </g>
 <text x="8" y="66" font-size="18" font-weight="700" fill="#a8673a" font-family="Noto Sans CJK KR">꿀꺽</text></g></symbol>
