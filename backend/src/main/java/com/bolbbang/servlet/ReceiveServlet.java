@@ -112,7 +112,13 @@ public class ReceiveServlet extends HttpServlet {
                     resp.sendError(400);
                     return;
                 }
-                promises.report(p.id(), me, reason);
+                // 같은 브라우저에서 같은 영수증을 두 번 신고하면 다시 저장하지 않음
+                jakarta.servlet.http.HttpSession ses = req.getSession(true);
+                String key = "reported:" + p.id();
+                if (ses.getAttribute(key) == null) {
+                    promises.report(p.id(), me, reason);
+                    ses.setAttribute(key, Boolean.TRUE);
+                }
                 resp.sendRedirect(req.getContextPath() + "/r/" + code + "?reported=1");
                 return;
             }

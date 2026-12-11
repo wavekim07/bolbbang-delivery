@@ -253,14 +253,23 @@ public class PromiseDao {
         }
     }
 
-    /** 신고 (F7): 비회원이면 reporter_id 없이 */
-    public void report(long promiseId, Long reporterId, String reason) throws SQLException {
+    /**
+     * 신고 (F7). 장난 신고 막기(12-11 피클 검토): 회원은 같은 영수증에 한 번만,
+     * 비회원까지 합쳐 한 영수증에 1시간 5건까지만 받음. 받았으면 true
+     */
+    public boolean report(long promiseId, Long reporterId, String reason) throws SQLException {
         try (Connection c = Db.get(); PreparedStatement ps = c.prepareStatement(
-                "INSERT INTO reports (promise_id, reporter_id, reason) VALUES (?,?,?)")) {
+                "INSERT INTO reports (promise_id, reporter_id, reason) SELECT ?, ?, ? FROM DUAL "
+                        + "WHERE (? IS NULL OR NOT EXISTS (SELECT 1 FROM reports WHERE promise_id = ? AND reporter_id = ?)) "
+                        + "AND (SELECT COUNT(*) FROM reports WHERE promise_id = ? AND created_at > NOW() - INTERVAL 1 HOUR) < 5")) {
             ps.setLong(1, promiseId);
             if (reporterId == null) ps.setNull(2, Types.BIGINT); else ps.setLong(2, reporterId);
             ps.setString(3, reason);
-            ps.executeUpdate();
+            if (reporterId == null) { ps.setNull(4, Types.BIGINT); ps.setNull(6, Types.BIGINT); }
+            else { ps.setLong(4, reporterId); ps.setLong(6, reporterId); }
+            ps.setLong(5, promiseId);
+            ps.setLong(7, promiseId);
+            return ps.executeUpdate() == 1;
         }
     }
 
