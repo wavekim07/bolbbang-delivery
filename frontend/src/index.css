@@ -65,3 +65,10 @@ button, input { font: inherit; color: inherit; }
 .small { font-size: 12px; }
 .gap-top { margin-top: 10px; }
 .btn.danger { border-color: var(--warn); color: var(--warn); box-shadow: 0 3px 0 var(--warn); }
+
+/* 장소 검색 결과 (F4) */
+.places { display: grid; gap: 6px; margin-top: 4px; }
+.place { display: grid; gap: 2px; text-align: left; padding: 10px 12px; background: #fff; border: 2px solid var(--line); border-radius: 12px; cursor: pointer; font-weight: 400; }
+.place:hover { border-color: var(--fur); }
+.place span { font-size: 12px; color: var(--muted); }
+.hint.warn { color: var(--warn); }

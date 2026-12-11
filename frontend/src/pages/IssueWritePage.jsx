@@ -8,7 +8,7 @@ function todayKst() {
   return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' }).format(new Date())
 }
 
-// S4 발행 ② 내용 쓰기 (F3). 장소 검색(F4)은 네이버 키를 넣은 뒤 연결
+// S4 발행 ② 내용 쓰기 (F3) + 장소 검색 (F4, 서버가 네이버 지역 검색을 대신 호출)
 export default function IssueWritePage() {
   const navigate = useNavigate()
   const [params] = useSearchParams()
@@ -17,6 +17,28 @@ export default function IssueWritePage() {
   const [form, setForm] = useState({ receiverName: '', content: '', dueDate: '', placeNote: '' })
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  // 장소 검색: idle → loading → done(결과) / error. 결과는 저장하지 않고 화면에만 보여 줌
+  const [search, setSearch] = useState({ state: 'idle', places: [], message: '' })
+
+  async function findPlace() {
+    const q = form.placeNote.trim()
+    if (!q) {
+      setSearch({ state: 'error', places: [], message: '찾을 장소 이름을 먼저 적어 주세요' })
+      return
+    }
+    setSearch({ state: 'loading', places: [], message: '' })
+    try {
+      const data = await api(`/places?q=${encodeURIComponent(q)}`)
+      setSearch({ state: 'done', places: data.places, message: data.places.length ? '' : '검색 결과가 없어요. 메모로 적어도 돼요' })
+    } catch (err) {
+      setSearch({ state: 'error', places: [], message: err.message })
+    }
+  }
+
+  function pickPlace(place) {
+    setForm((f) => ({ ...f, placeNote: place.name.slice(0, 100) }))
+    setSearch({ state: 'idle', places: [], message: '' })
+  }
 
   // 템플릿을 골랐고 "내가 쏠게"면 기본 문장을 미리 채움 (받을게는 문장이 달라 비워 둠)
   useEffect(() => {
@@ -73,10 +95,26 @@ export default function IssueWritePage() {
         <label>
           📍 장소 (선택)
           <div className="row-input">
-            <input name="placeNote" value={form.placeNote} onChange={change} maxLength={100} placeholder="예: 학교 앞 삼겹살" />
-            <button type="button" className="mini" disabled title="네이버 지역 검색은 곧 연결돼요">검색</button>
+            <input name="placeNote" value={form.placeNote} onChange={change} maxLength={100} placeholder="예: 학교 앞 삼겹살"
+              onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); findPlace() } }} />
+            <button type="button" className="mini" onClick={findPlace} disabled={search.state === 'loading'}>
+              {search.state === 'loading' ? '찾는 중' : '검색'}
+            </button>
           </div>
-          <span className="hint">장소 검색은 곧 열려요. 지금은 메모로 적어 주세요</span>
+          {search.message && <span className={search.state === 'error' ? 'hint warn' : 'hint'}>{search.message}</span>}
+          {search.places.length > 0 && (
+            <div className="places">
+              {search.places.map((pl, i) => (
+                <button type="button" key={i} className="place" onClick={() => pickPlace(pl)}>
+                  <b>{pl.name}</b>
+                  <span>{pl.category}</span>
+                  <span>{pl.roadAddress || pl.address}</span>
+                </button>
+              ))}
+              <span className="hint">출처: 네이버 검색 · 고른 장소 이름만 메모로 저장해요 (고친 뒤 써도 돼요)</span>
+            </div>
+          )}
+          {search.state === 'idle' && <span className="hint">이름을 적고 검색하면 네이버에서 찾아 드려요. 메모로만 적어도 돼요</span>}
         </label>
         {error && <p className="warn" role="alert">{error}</p>}
         <button className="btn primary" disabled={busy}>{busy ? '볼에 넣는 중…' : '다람쥐한테 맡기기'}</button>
