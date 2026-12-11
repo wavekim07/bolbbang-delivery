@@ -1,0 +1,10 @@
+<%-- 영수증 모양 (W1·W2 공통) --%>
+<div class="receipt">
+  <b>볼빵빵 영수증</b>
+  <div>No. <c:out value="${r.no}"/></div>
+  <div class="cut"></div>
+  <div>보낸 사람: <c:out value="${r.issuerName}"/> → <c:out value="${r.receiverName}"/></div>
+  <div>품목: <c:out value="${r.content}"/> (${r.give ? '쏠게' : '받을게'})</div>
+  <div>날짜: <c:out value="${r.dueDate}"/><c:if test="${not empty r.placeNote}"> · 장소: <c:out value="${r.placeNote}"/></c:if></div>
+  <div>상태: <c:out value="${r.state}"/></div>
+</div>

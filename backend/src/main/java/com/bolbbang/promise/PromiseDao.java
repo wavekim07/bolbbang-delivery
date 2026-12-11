@@ -24,7 +24,8 @@ public class PromiseDao {
     public record Promise(long id, String code, long issuerId, String issuerName, Long receiverId,
                           String receiverName, String direction, Integer templateId, String templateKind,
                           String content, LocalDate dueDate, String placeNote, String status,
-                          int gulpDays, int returnDays, LocalDateTime createdAt, LocalDateTime acceptedAt) {}
+                          int gulpDays, int returnDays, LocalDateTime createdAt, LocalDateTime acceptedAt,
+                          boolean hidden) {}
 
     /** 발행: 기준일을 settings에서 읽어 약속에 복사 → INSERT → 이력(ISSUE). 코드가 겹치면 새로 뽑아 다시 시도 */
     public Promise issue(NewPromise p) throws SQLException {
@@ -139,7 +140,72 @@ public class PromiseDao {
                         rs.getString("direction"), templateId, rs.getString("template_kind"),
                         rs.getString("content"), due == null ? null : due.toLocalDate(), rs.getString("place_note"),
                         rs.getString("status"), rs.getInt("gulp_days"), rs.getInt("return_days"),
-                        rs.getTimestamp("created_at").toLocalDateTime(), acc == null ? null : acc.toLocalDateTime());
+                        rs.getTimestamp("created_at").toLocalDateTime(), acc == null ? null : acc.toLocalDateTime(),
+                        rs.getBoolean("is_hidden"));
+            }
+        }
+    }
+
+    public Promise findByCode(String code) throws SQLException {
+        try (Connection c = Db.get();
+             PreparedStatement ps = c.prepareStatement("SELECT promise_id FROM promises WHERE code = ?")) {
+            ps.setString(1, code);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? find(c, rs.getLong(1)) : null;
+            }
+        }
+    }
+
+    /**
+     * 수령 (W1): 수령 대기이고 반송 기한 안일 때만 한 번 바뀜. 동시에 두 번 눌러도 WHERE status='PENDING'이라 한 번만 성공.
+     * 회원이면 receiver_id도 넣음 (보낸 사람 본인은 못 받음). 이력은 회원이면 member_id, 비회원이면 actor_name.
+     * @return 바뀌었으면 true
+     */
+    public boolean receive(String code, String newStatus, Long receiverId, String receiverName) throws SQLException {
+        String action = switch (newStatus) {
+            case "ACTIVE" -> "ACCEPT";
+            case "GREETING" -> "GREET";
+            case "DECLINED" -> "DECLINE";
+            default -> throw new IllegalArgumentException(newStatus);
+        };
+        try (Connection c = Db.get()) {
+            c.setAutoCommit(false);
+            try {
+                long id;
+                try (PreparedStatement ps = c.prepareStatement(
+                        "SELECT promise_id FROM promises WHERE code = ? AND status = 'PENDING' AND is_hidden = FALSE "
+                                + "AND created_at + INTERVAL return_days DAY > NOW() AND (? IS NULL OR issuer_id <> ?) FOR UPDATE")) {
+                    ps.setString(1, code);
+                    if (receiverId == null) { ps.setNull(2, Types.BIGINT); ps.setNull(3, Types.BIGINT); }
+                    else { ps.setLong(2, receiverId); ps.setLong(3, receiverId); }
+                    try (ResultSet rs = ps.executeQuery()) {
+                        if (!rs.next()) { c.rollback(); return false; }
+                        id = rs.getLong(1);
+                    }
+                }
+                try (PreparedStatement ps = c.prepareStatement(
+                        "UPDATE promises SET status = ?, receiver_id = ?, receiver_name = ?, accepted_at = NOW(), "
+                                + "closed_at = CASE WHEN ? = 'ACTIVE' THEN NULL ELSE NOW() END WHERE promise_id = ?")) {
+                    ps.setString(1, newStatus);
+                    if (receiverId == null) ps.setNull(2, Types.BIGINT); else ps.setLong(2, receiverId);
+                    ps.setString(3, receiverName);
+                    ps.setString(4, newStatus);
+                    ps.setLong(5, id);
+                    ps.executeUpdate();
+                }
+                try (PreparedStatement ps = c.prepareStatement(
+                        "INSERT INTO promise_events (promise_id, member_id, actor_name, action) VALUES (?,?,?,?)")) {
+                    ps.setLong(1, id);
+                    if (receiverId == null) { ps.setNull(2, Types.BIGINT); ps.setString(3, receiverName); }
+                    else { ps.setLong(2, receiverId); ps.setNull(3, Types.VARCHAR); }
+                    ps.setString(4, action);
+                    ps.executeUpdate();
+                }
+                c.commit();
+                return true;
+            } catch (SQLException e) {
+                c.rollback();
+                throw e;
             }
         }
     }

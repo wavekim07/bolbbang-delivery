@@ -1,24 +1,95 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%-- F6 수령 페이지. W1(수령 대기) / W2(받은 뒤) / 반송·취소를 상태에 따라 보여 줌. 사용자 글자는 모두 c:out으로 이스케이프 --%>
+<c:set var="who"><c:out value="${r.issuerName}"/></c:set>
 <!DOCTYPE html>
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
   <title>볼빵빵 배달부 · 쏙 넣었어요!</title>
-  <%-- 카톡 미리보기 (OG 태그). 실제 내용은 수령 기능 만들 때 채움 --%>
-  <meta property="og:title" content="[볼빵빵 배달부] 영수증을 쏙 넣어 왔어요">
-  <meta property="og:description" content="가벼운 약속을 영수증으로 챙기는 서비스">
-  <style>
-    body{margin:0;background:#f6efe3;font-family:"Noto Sans KR",system-ui,sans-serif;color:#3a2a1e}
-    .phone{max-width:440px;min-height:100vh;margin:0 auto;background:#fffaf2;padding:40px 18px;text-align:center}
-    .muted{color:#8a7766;font-size:14px}
-  </style>
+  <%-- 카톡 미리보기 (OG 태그) --%>
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="[볼빵빵 배달부] ${who}님의 영수증을 쏙 넣어 왔어요">
+  <meta property="og:description" content="<c:out value='${r.content}'/> · 눌러서 받아 주세요">
+  <meta property="og:image" content="<c:out value='${base}'/>/squirrel/run.png">
+  <%@ include file="_style.jspf" %>
 </head>
 <body>
 <div class="phone">
-  <h1>쏙 넣었어요!</h1>
-  <p class="muted">영수증 번호 <c:out value="${code}"/> · 수령 화면(W1)은 곧 만들어요</p>
+<c:choose>
+  <%-- 반송 / 취소: 받을 수 없음 --%>
+  <c:when test="${r.returned}">
+    <img class="sq worry" src="/squirrel/worry.png" alt="걱정하는 다람쥐">
+    <h1>반송됐어요</h1>
+    <p class="muted">${who}님의 영수증을 ${r.returnUntil}까지 아무도 받지 않아 다람쥐가 다시 가져갔어요.</p>
+  </c:when>
+  <c:when test="${r.status == 'CANCELED'}">
+    <img class="sq worry" src="/squirrel/worry.png" alt="걱정하는 다람쥐">
+    <h1>보낸 사람이 취소했어요</h1>
+    <p class="muted">${who}님이 이 영수증 보내기를 취소했어요.</p>
+  </c:when>
+
+  <%-- W1: 수령 대기 --%>
+  <c:when test="${r.status == 'PENDING'}">
+    <img class="sq run" src="/squirrel/run.png" alt="영수증을 배달하는 다람쥐">
+    <h1>쏙 넣었어요!</h1>
+    <p class="muted">${who}님의 영수증을 볼에 넣어 왔어요</p>
+    <p class="muted small">
+      <c:choose>
+        <c:when test="${r.give}">${who}님이 쏘는 약속이에요.</c:when>
+        <c:otherwise>${who}님이 받기로 한 약속이에요.</c:otherwise>
+      </c:choose>
+      받으면 둘 다 영수증을 갖게 돼요.
+    </p>
+    <%@ include file="_receipt.jspf" %>
+    <c:choose>
+      <c:when test="${mine}">
+        <p class="muted">내가 보낸 영수증이에요. 이 링크를 상대에게 보내 주세요.</p>
+      </c:when>
+      <c:otherwise>
+        <form method="post" action="/r/${code}">
+          <label>내 닉네임
+            <input type="text" name="name" maxlength="10" required placeholder="예: 민수"
+                   value="<c:out value='${not empty param.name ? param.name : myNickname}'/>">
+          </label>
+          <c:if test="${not empty error}"><p class="warn" role="alert"><c:out value="${error}"/></p></c:if>
+          <button class="btn primary" name="choice" value="ACTIVE">약속으로 남기기</button>
+          <button class="btn" name="choice" value="GREETING">인사로만 남기기</button>
+          <button class="btn ghost" name="choice" value="DECLINED">이번엔 받지 않기</button>
+        </form>
+        <p class="muted small">반송 기한: ${r.returnUntil}까지 · 가입하지 않아도 돼요</p>
+      </c:otherwise>
+    </c:choose>
+  </c:when>
+
+  <%-- W2: 받은 뒤 (같은 링크로 다시 들어와도 이 화면) --%>
+  <c:when test="${r.status == 'ACTIVE'}">
+    <img class="sq yay" src="/squirrel/yay.png" alt="기뻐하는 다람쥐">
+    <h1>도장 쾅! 약속 됐어요</h1>
+    <p class="muted">이 링크로 다시 들어오면 약속 상태를 볼 수 있어요.</p>
+    <%@ include file="_receipt.jspf" %>
+  </c:when>
+  <c:when test="${r.status == 'GREETING'}">
+    <img class="sq idle" src="/squirrel/idle.png" alt="다람쥐">
+    <h1>인사로 남겼어요</h1>
+    <p class="muted">마음만 고맙게 받았어요. 약속 장부에는 들어가지 않아요.</p>
+    <%@ include file="_receipt.jspf" %>
+  </c:when>
+  <c:when test="${r.status == 'DECLINED'}">
+    <img class="sq idle" src="/squirrel/idle.png" alt="다람쥐">
+    <h1>이번엔 받지 않았어요</h1>
+    <p class="muted">다람쥐가 영수증을 다시 가져갔어요.</p>
+  </c:when>
+  <c:otherwise>
+    <img class="sq idle" src="/squirrel/idle.png" alt="다람쥐">
+    <h1><c:out value="${r.state}"/></h1>
+    <%@ include file="_receipt.jspf" %>
+  </c:otherwise>
+</c:choose>
+  <div class="foot"><a href="/">볼빵빵 배달부 앱으로 내 영수증 모아 보기 (가입, 선택)</a></div>
 </div>
 </body>
 </html>

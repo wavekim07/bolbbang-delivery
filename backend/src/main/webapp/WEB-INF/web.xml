@@ -13,4 +13,12 @@
     </cookie-config>
     <tracking-mode>COOKIE</tracking-mode>
   </session-config>
+  <!-- JSP와 include 조각(.jspf) 모두 UTF-8로 읽음 (조각 파일 한글 깨짐 방지) -->
+  <jsp-config>
+    <jsp-property-group>
+      <url-pattern>*.jsp</url-pattern>
+      <url-pattern>*.jspf</url-pattern>
+      <page-encoding>UTF-8</page-encoding>
+    </jsp-property-group>
+  </jsp-config>
 </web-app>
