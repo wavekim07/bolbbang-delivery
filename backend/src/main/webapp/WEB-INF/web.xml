@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<web-app xmlns="https://jakarta.ee/xml/ns/jakartaee"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-app_6_1.xsd"
+         version="6.1">
+  <display-name>볼빵빵 배달부</display-name>
+  <!-- 로그인 유지: 14일 동안 안 쓰면 로그아웃. 쿠키는 자바스크립트가 못 읽게(HttpOnly) -->
+  <session-config>
+    <session-timeout>20160</session-timeout>
+    <cookie-config>
+      <http-only>true</http-only>
+      <max-age>1209600</max-age>
+    </cookie-config>
+    <tracking-mode>COOKIE</tracking-mode>
+  </session-config>
+</web-app>

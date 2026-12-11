@@ -7,7 +7,7 @@
   --line: #e3d3bd;
   --muted: #8a7766;
   --warn: #d0603a;
-  font-family: "Pretendard", "Noto Sans KR", system-ui, sans-serif;
+  font-family: "Pretendard Variable", "Pretendard", "Noto Sans KR", system-ui, sans-serif;
   color: var(--ink);
   background: var(--bg);
 }
@@ -25,3 +25,28 @@ body { margin: 0; }
 .tabs { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 440px; display: grid; grid-template-columns: repeat(4, 1fr); background: #fff; border-top: 2px solid var(--line); }
 .tabs a { text-align: center; padding: 12px 0 18px; color: var(--ink); text-decoration: none; font-size: 14px; }
 .tabs a.on { color: var(--fur); font-weight: 800; }
+
+/* 버튼·입력 (F1·F2) */
+button, input { font: inherit; color: inherit; }
+.btn { display: block; width: 100%; padding: 13px; border-radius: 14px; border: 2px solid var(--ink); background: #fff; font-weight: 700; cursor: pointer; box-shadow: 0 3px 0 var(--ink); }
+.btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+.btn.primary { background: var(--fur); color: #fff; }
+.btn.ghost { border-color: transparent; box-shadow: none; background: none; color: var(--muted); margin-top: 6px; }
+.btn:disabled { opacity: .6; }
+.link-btn { margin-left: auto; background: none; border: none; color: var(--muted); font-size: 13px; cursor: pointer; }
+.login { padding: 40px 24px; text-align: center; }
+.login .squirrel { margin: 0 auto; }
+.brand { font-size: 26px; margin: 6px 0 2px; letter-spacing: -0.5px; }
+.tagline { margin: 0 0 22px; }
+.form { display: grid; gap: 12px; text-align: left; margin-bottom: 4px; }
+.form label { display: grid; gap: 4px; font-size: 14px; font-weight: 600; }
+.form input { padding: 12px; border: 2px solid var(--line); border-radius: 12px; background: #fff; }
+.form input:focus { outline: none; border-color: var(--fur); }
+.form .warn { margin: 0; font-size: 14px; }
+.seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 14px 0; }
+.seg button { padding: 11px; border-radius: 999px; border: 2px solid var(--line); background: #fff; font-weight: 700; cursor: pointer; }
+.seg button.on { border-color: var(--fur); background: var(--fur); color: #fff; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.card { display: grid; gap: 6px; justify-items: center; padding: 18px 8px; background: #fff; border: 2px solid var(--line); border-radius: 16px; font-weight: 700; cursor: pointer; }
+.card:hover { border-color: var(--fur); }
+.card .emoji { font-size: 30px; }
