@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { api } from '../api/client.js'
-import Squirrel from '../components/Squirrel.jsx'
+import Scene from '../components/Scene.jsx'
 import { ICON } from '../components/kinds.js'
 
 
@@ -26,10 +26,7 @@ export default function IssuePage() {
 
   return (
     <section className="page">
-      <div className="home-head">
-        <Squirrel pose="run" size={64} />
-        <h1>어떤 약속인가요?</h1>
-      </div>
+      <Scene scene="office" pose="idle" size={92} height={200} bubble={<h1>어떤 약속인가요?</h1>} />
 
       <div className="seg" role="group" aria-label="약속 방향">
         <button type="button" className={direction === 'GIVE' ? 'on' : ''} onClick={() => setDirection('GIVE')}>
@@ -46,13 +43,11 @@ export default function IssuePage() {
         <div className="grid2">
           {templates.map((t) => (
             <button type="button" key={t.id} className="card" onClick={() => pick(t.id)}>
-              <span className="emoji">{ICON[t.kind] ?? '📄'}</span>
-              {t.title}
+              <span className="ps-in"><span className="emoji">{ICON[t.kind] ?? '📄'}</span>{t.title}</span>
             </button>
           ))}
           <button type="button" className="card" onClick={() => pick(null)}>
-            <span className="emoji">✏️</span>
-            직접 쓰기
+            <span className="ps-in"><span className="emoji">✏️</span>직접 쓰기</span>
           </button>
         </div>
       )}

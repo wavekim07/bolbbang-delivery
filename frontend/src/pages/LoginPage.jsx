@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router'
 import { useAuth } from '../auth/AuthContext.jsx'
-import Squirrel from '../components/Squirrel.jsx'
+import Scene from '../components/Scene.jsx'
 
 // S1 로그인 · 회원가입 (F1). 한 화면에서 두 모드를 바꿔 씀
 export default function LoginPage() {
@@ -41,7 +41,8 @@ export default function LoginPage() {
   return (
     <div className="phone">
       <section className="page login">
-        <Squirrel pose={isSignup ? 'yay' : 'idle'} size={150} label="볼빵빵 다람쥐" />
+        <Scene scene="office" pose={isSignup ? 'yay' : 'idle'} size={110} height={230} sign="볼빵빵 우체국"
+          bubble={isSignup ? '어서 와요!' : '영수증 맡기러 왔나요?'} />
         <h1 className="brand">볼빵빵 배달부</h1>
         <p className="muted tagline">
           "밥 한번 먹자"도 영수증으로 챙겨 드려요

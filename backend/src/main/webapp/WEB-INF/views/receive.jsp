@@ -18,23 +18,25 @@
   <%@ include file="_style.jspf" %>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="wobble"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter></svg>
 <div class="phone">
 <c:choose>
   <%-- 반송 / 취소: 받을 수 없음 --%>
   <c:when test="${r.returned}">
-    <img class="sq worry" src="/squirrel/worry.png" alt="걱정하는 다람쥐">
+    <div class="scene sq-center "><img class="scene-bg" src="/scenes/road.svg" alt=""><div class="scene-sq"><img class="sq worry" src="/squirrel/worry.png" alt="걱정하는 다람쥐"><span class="bubble sketch">도로 가져왔어요…</span></div></div>
     <h1>반송됐어요</h1>
     <p class="muted">${who}님의 영수증을 ${r.returnUntil}까지 아무도 받지 않아 다람쥐가 다시 가져갔어요.</p>
   </c:when>
   <c:when test="${r.status == 'CANCELED'}">
-    <img class="sq worry" src="/squirrel/worry.png" alt="걱정하는 다람쥐">
+    <div class="scene sq-center "><img class="scene-bg" src="/scenes/road.svg" alt=""><div class="scene-sq"><img class="sq worry" src="/squirrel/worry.png" alt="걱정하는 다람쥐"></div></div>
     <h1>보낸 사람이 취소했어요</h1>
     <p class="muted">${who}님이 이 영수증 보내기를 취소했어요.</p>
   </c:when>
 
   <%-- W1: 수령 대기 --%>
   <c:when test="${r.status == 'PENDING'}">
-    <img class="sq run" src="/squirrel/run.png" alt="영수증을 배달하는 다람쥐">
+    <%-- 받는 사람 집 앞에 도착 → "퉤!" 하고 영수증을 꺼냄 --%>
+    <div class="scene sq-center arrive"><img class="scene-bg" src="/scenes/door.svg" alt=""><div class="scene-sq"><img class="sq run" src="/squirrel/run.png" alt="영수증을 배달하는 다람쥐"><c:if test="${not mine}"><span class="bubble sketch spit">퉤!</span></c:if></div></div>
     <h1>쏙 넣었어요!</h1>
     <p class="muted">${who}님의 영수증을 볼에 넣어 왔어요</p>
     <p class="muted small">
@@ -64,7 +66,10 @@
 
   <%-- W2: 받은 뒤 (같은 링크로 다시 들어와도 이 화면) --%>
   <c:when test="${r.status == 'ACTIVE'}">
-    <img class="sq yay" src="/squirrel/yay.png" alt="기뻐하는 다람쥐">
+    <div class="scene sq-center"><img class="scene-bg" src="/scenes/door.svg" alt=""><div class="scene-sq"><img class="sq yay" src="/squirrel/yay.png" alt="기뻐하는 다람쥐"></div>
+      <%-- 방금 받았을 때만 도토리가 톡톡 떨어짐 --%>
+      <c:if test="${param.just == '1'}"><div class="acorns" aria-hidden="true"><i>🌰</i><i>🌰</i><i>🌰</i><i>🌰</i><i>🌰</i><i>🌰</i><i>🌰</i><i>🌰</i><i>🌰</i><i>🌰</i></div></c:if>
+    </div>
     <h1>도장 쾅! 약속 됐어요</h1>
     <p class="muted">이 링크로 다시 들어오면 약속 상태를 볼 수 있어요.</p>
     <c:choose>
@@ -97,18 +102,18 @@
     </c:if>
   </c:when>
   <c:when test="${r.status == 'GREETING'}">
-    <img class="sq idle" src="/squirrel/idle.png" alt="다람쥐">
+    <div class="scene sq-center "><img class="scene-bg" src="/scenes/door.svg" alt=""><div class="scene-sq"><img class="sq idle" src="/squirrel/idle.png" alt="다람쥐"><span class="bubble sketch">고마워요!</span></div></div>
     <h1>인사로 남겼어요</h1>
     <p class="muted">마음만 고맙게 받았어요. 약속 장부에는 들어가지 않아요.</p>
     <%@ include file="_receipt.jspf" %>
   </c:when>
   <c:when test="${r.status == 'DECLINED'}">
-    <img class="sq idle" src="/squirrel/idle.png" alt="다람쥐">
+    <div class="scene sq-center "><img class="scene-bg" src="/scenes/road.svg" alt=""><div class="scene-sq"><img class="sq idle" src="/squirrel/idle.png" alt="다람쥐"><span class="bubble sketch">다음에 또 올게요</span></div></div>
     <h1>이번엔 받지 않았어요</h1>
     <p class="muted">다람쥐가 영수증을 다시 가져갔어요.</p>
   </c:when>
   <c:otherwise>
-    <img class="sq idle" src="/squirrel/idle.png" alt="다람쥐">
+    <div class="scene sq-center "><img class="scene-bg" src="/scenes/door.svg" alt=""><div class="scene-sq"><img class="sq idle" src="/squirrel/idle.png" alt="다람쥐"></div></div>
     <h1><c:out value="${r.state}"/></h1>
     <%@ include file="_receipt.jspf" %>
   </c:otherwise>

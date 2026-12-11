@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 240" width="390" height="240">
+  <!-- 받는 사람 배경: 받는 사람 집 앞 (문·우편함·화분) -->
+  <defs>
+    <filter id="w"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="2"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter>
+    <pattern id="brick" width="28" height="14" patternUnits="userSpaceOnUse"><path d="M0 0h28M0 7h28M14 0v7M0 7v7M28 7v7" stroke="#d9a983" stroke-width="1.2" fill="none"/></pattern>
+  </defs>
+  <rect width="390" height="240" fill="#fbe9d0"/>
+  <g filter="url(#w)" stroke="#4a2f1f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <!-- 벽 -->
+    <path d="M30 206V60l165-44 165 44v146Z" fill="#fff3df"/>
+    <path d="M30 206V150h330v56Z" fill="url(#brick)" stroke="none"/>
+    <!-- 지붕 -->
+    <path d="M14 66 195 14l181 52-8 12L195 30 22 78Z" fill="#e4613f"/>
+    <!-- 문 -->
+    <path d="M160 206V112c0-20 16-34 35-34s35 14 35 34v94Z" fill="#a7d295"/>
+    <circle cx="195" cy="112" r="12" fill="#cde4f2"/><path d="M183 112h24M195 100v24" fill="none" stroke-width="1.6"/>
+    <circle cx="218" cy="160" r="3" fill="#ffd47a"/>
+    <!-- 창문 -->
+    <rect x="62" y="96" width="56" height="44" rx="6" fill="#cde4f2"/><path d="M90 96v44M62 118h56" fill="none" stroke-width="1.8"/>
+    <rect x="272" y="96" width="56" height="44" rx="6" fill="#cde4f2"/><path d="M300 96v44M272 118h56" fill="none" stroke-width="1.8"/>
+    <path d="M56 140h68M266 140h68" fill="none" stroke-width="3"/>
+    <!-- 계단·매트 -->
+    <path d="M150 206h90v10h-90Z" fill="#e8c79a"/>
+    <path d="M168 220h54v8h-54Z" fill="#f8b4a8"/>
+    <!-- 우편함 (깃발 올림 = 우편 왔어요) -->
+    <path d="M300 228v-44" fill="none" stroke-width="3"/>
+    <path d="M280 186v-16c0-8 8-14 20-14s20 6 20 14v16Z" fill="#9ccbe6"/>
+    <path d="M320 176v-20h12v8h-12" fill="#e4613f"/>
+    <!-- 화분 -->
+    <path d="M100 228l6-22h28l6 22Z" fill="#e7a565"/>
+    <circle cx="112" cy="196" r="9" fill="#a7d295"/><circle cx="128" cy="194" r="10" fill="#9ccb8b"/><circle cx="120" cy="184" r="8" fill="#f8b4a8"/>
+    <!-- 땅·풀 -->
+    <path d="M-5 216c120-6 280-6 400 0v30H-5Z" fill="#d6ebc4"/>
+    <path d="M36 220l4-10 4 10M350 222l3-8 3 8M60 224l3-8 3 8" fill="none"/>
+  </g>
+</svg>

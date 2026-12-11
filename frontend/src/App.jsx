@@ -9,10 +9,12 @@ import IssueWritePage from './pages/IssueWritePage.jsx'
 import IssueDonePage from './pages/IssueDonePage.jsx'
 import PromisePage from './pages/PromisePage.jsx'
 import Placeholder from './pages/Placeholder.jsx'
+import SketchDefs from './components/SketchDefs.jsx'
 
 export default function App() {
   return (
     <BrowserRouter>
+      <SketchDefs />
       <AuthProvider>
         <Routes>
           <Route path="/login" element={<LoginPage />} />

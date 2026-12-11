@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 240" width="390" height="240">
+  <!-- 홈 배경: 도토리 모양 볼빵빵 우체국 (손그림 느낌: 선을 살짝 흔듦) -->
+  <defs>
+    <filter id="w"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fdeccd"/><stop offset="1" stop-color="#fbf3e2"/></linearGradient>
+    <pattern id="hatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0v10M5 0v10" stroke="#7d5232" stroke-width="1.4" opacity=".45"/></pattern>
+  </defs>
+  <rect width="390" height="240" fill="url(#sky)"/>
+  <g filter="url(#w)" stroke="#4a2f1f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <!-- 해와 구름 -->
+    <circle cx="44" cy="38" r="17" fill="#ffd47a"/>
+    <path d="M44 12v-6M44 70v-6M18 38h-6M76 38h-6M26 20l-4-4M66 20l4-4" fill="none"/>
+    <path d="M286 44c-2-11 14-16 19-7 4-8 19-6 19 4 9-1 12 12 2 14h-37c-8 0-9-11-3-11Z" fill="#fff"/>
+    <path d="M110 30c-1-8 10-11 13-5 3-6 13-4 13 3 6 0 8 8 1 9h-26c-6 0-6-7-1-7Z" fill="#fff"/>
+    <!-- 먼 언덕 -->
+    <path d="M-5 170c40-30 80-34 120-14 30-22 70-26 110-6 40-24 90-26 170 4v90H-5Z" fill="#cfe6c4"/>
+    <!-- 나무 -->
+    <path d="M32 180v-30" fill="none"/><circle cx="32" cy="138" r="22" fill="#a7d295"/><circle cx="18" cy="150" r="12" fill="#a7d295"/>
+    <path d="M362 182v-34" fill="none"/><circle cx="362" cy="132" r="26" fill="#9ccb8b"/><circle cx="342" cy="148" r="13" fill="#9ccb8b"/>
+    <!-- 땅 -->
+    <path d="M-5 196c90-8 300-8 400 0v50H-5Z" fill="#e8c79a"/>
+    <!-- 도토리 우체국: 몸통 -->
+    <path d="M128 112c0 56 30 92 67 94 37-2 67-38 67-94Z" fill="#e7a565"/>
+    <path d="M150 128c4 30 16 52 30 62" fill="none" stroke="#fff3df" stroke-width="5" opacity=".6"/>
+    <!-- 모자(지붕) -->
+    <path d="M114 116c0-36 38-58 81-58s81 22 81 58c0 6-6 8-12 6-44-10-94-10-138 0-6 2-12 0-12-6Z" fill="#9c6a40"/>
+    <path d="M118 112c0-30 36-50 77-50s77 20 77 50c-48-10-106-10-154 0Z" fill="url(#hatch)" stroke="none"/>
+    <!-- 꼭지와 깃발 -->
+    <path d="M195 58c0-10 3-18 9-22" fill="none" stroke-width="4"/>
+    <path d="M204 36l22 7-22 9Z" fill="#e4613f"/>
+    <!-- 둥근 문 -->
+    <path d="M178 204v-36c0-12 8-20 17-20s17 8 17 20v36Z" fill="#7d5232"/>
+    <circle cx="205" cy="182" r="2.4" fill="#ffd47a"/>
+    <!-- 둥근 창 -->
+    <circle cx="160" cy="142" r="11" fill="#cde4f2"/><path d="M149 142h22M160 131v22" fill="none" stroke-width="1.8"/>
+    <circle cx="232" cy="142" r="11" fill="#cde4f2"/><path d="M221 142h22M232 131v22" fill="none" stroke-width="1.8"/>
+    <!-- 간판 자리(글자는 화면에서 얹음) -->
+    <path d="M160 92h70" fill="none" stroke="none"/>
+    <!-- 빨간 우체통 -->
+    <path d="M104 206v-26" fill="none" stroke-width="3"/>
+    <path d="M90 184v-18c0-8 6-12 14-12s14 4 14 12v18Z" fill="#e4613f"/>
+    <path d="M96 168h16" fill="none" stroke-width="3"/>
+    <!-- 오솔길 -->
+    <path d="M180 206c-10 14-30 24-46 34h110c-14-10-30-20-34-34Z" fill="#f3dcb8"/>
+    <!-- 풀·꽃 -->
+    <path d="M60 204l4-10 4 10M74 206l3-8 3 8M300 206l4-10 4 10M318 204l3-8 3 8" fill="none"/>
+    <circle cx="282" cy="200" r="4" fill="#f8b4a8"/><circle cx="292" cy="204" r="4" fill="#fff"/><circle cx="84" cy="200" r="4" fill="#fbe7a6"/>
+  </g>
+</svg>

@@ -53,6 +53,7 @@ public final class Inbox {
         m.put("group", i.group());
         m.put("days", i.days());
         m.put("stampWord", ReceiptView.stampWord(p, com.bolbbang.util.Kst.now()));
+        m.put("stampDate", ReceiptView.stampDate(p));
         return m;
     }
 }

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { api } from '../api/client.js'
-import Squirrel from '../components/Squirrel.jsx'
+import Scene from '../components/Scene.jsx'
 
 // 한국 날짜 yyyy-mm-dd (날짜 고르기 최솟값)
 function todayKst() {
@@ -61,7 +61,7 @@ export default function IssueWritePage() {
       const p = await api('/promises', {
         body: { direction, templateId, ...form, receiverName: form.receiverName.trim(), content: form.content.trim(), placeNote: form.placeNote.trim() },
       })
-      navigate(`/issue/done/${p.id}`, { replace: true })
+      navigate(`/issue/done/${p.id}`, { replace: true, state: { fresh: true } })
     } catch (err) {
       setError(err.message)
       setBusy(false)
@@ -70,10 +70,7 @@ export default function IssueWritePage() {
 
   return (
     <section className="page">
-      <div className="home-head">
-        <Squirrel pose="idle" size={64} />
-        <h1>어떤 약속인가요?</h1>
-      </div>
+      <Scene scene="office" pose="idle" size={86} height={200} bubble={<h1>어떤 약속인가요?</h1>} />
       <p className="muted">{direction === 'GIVE' ? '내가 쏠게' : '받을게'} · 다람쥐가 볼에 넣어 배달해요</p>
 
       <form className="form" onSubmit={submit}>

@@ -1,0 +1,55 @@
+/* 연출 모음 (F12). 1초 안팎, "동작 줄이기"면 모두 끔 */
+
+/* 발행 1: 영수증이 영수증 기계처럼 위에서 덜컥덜컥 출력 */
+.print-out { animation: printOut .95s steps(6, end) both; }
+@keyframes printOut {
+  from { clip-path: inset(0 0 100% 0); transform: translateY(-14px); }
+  to { clip-path: inset(0 0 -20px 0); transform: none; }
+}
+
+/* 발행 2: 작은 종이가 다람쥐 볼로 쏙 + "쏙!" 말풍선 */
+.sq-stage { position: relative; display: inline-block; }
+.mini-paper {
+  position: absolute; left: 50%; bottom: -8px; z-index: 3; width: 26px; height: 34px; margin-left: -13px; border-radius: 3px;
+  background: repeating-linear-gradient(#fffdf7 0 6px, #ead3b4 6px 7px); border: 2px solid var(--ink);
+  animation: intoCheek .6s cubic-bezier(.5,0,.8,.4) both;
+}
+@keyframes intoCheek {
+  from { transform: translate(0, 0) rotate(-10deg) scale(1); opacity: 1; }
+  to { transform: translate(14px, -96px) rotate(20deg) scale(.2); opacity: 0; }
+}
+/* 말풍선은 Scene의 bubble 사용 */
+.ph-gulp .bubble { animation: bubble .9s ease-out both; }
+.ph-gulp .squirrel { animation: cheekPop .5s cubic-bezier(.3,1.6,.5,1) .45s both; }
+@keyframes cheekPop { 0% { transform: scale(1); } 40% { transform: scale(1.14, .92); } 100% { transform: scale(1); } }
+.pop-bubble {
+  position: absolute; right: -34px; top: 8px; font-family: var(--round); font-size: 20px; color: #fff; background: var(--cap);
+  border: 2.5px solid var(--ink); border-radius: 16px; padding: 2px 10px; box-shadow: 0 3px 0 var(--ink);
+  animation: bubble .9s ease-out both;
+}
+@keyframes bubble { 0% { transform: scale(0) rotate(-10deg); } 30% { transform: scale(1.2) rotate(6deg); } 50%, 100% { transform: scale(1) rotate(6deg); } }
+
+/* 발행 3: 출발! 다람쥐가 한 번 휙 달려 나갔다 돌아옴, 제목 통 */
+.ph-go .squirrel { animation: dash .7s ease-in-out both; }
+@keyframes dash { 0% { transform: none; } 35% { transform: translateX(46px) rotate(4deg); } 70% { transform: translateX(-8px); } 100% { transform: none; } }
+.pop-in { animation: popIn .45s cubic-bezier(.3,1.6,.5,1) both; }
+@keyframes popIn { from { transform: scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
+.fade-up { animation: fadeUp .4s ease-out .25s both; }
+@keyframes fadeUp { from { transform: translateY(12px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* 보내기: 편지봉투가 슝 날아감 */
+.fly-host { position: relative; overflow: visible; }
+.fly-env { position: absolute; right: 18px; top: 50%; pointer-events: none; }
+.fly-env .env { position: absolute; font-size: 24px; animation: flyEnv .9s cubic-bezier(.4,0,.6,1) both; }
+.fly-env .whoosh { position: absolute; left: -40px; top: -26px; font-family: var(--round); font-size: 14px; color: var(--ink); animation: whoosh .9s ease-out both; }
+@keyframes flyEnv {
+  0% { transform: translate(-60px, -10px) scale(.6) rotate(0); opacity: 0; }
+  20% { opacity: 1; }
+  100% { transform: translate(40px, -120px) scale(1.1) rotate(25deg); opacity: 0; }
+}
+@keyframes whoosh { 0% { opacity: 0; transform: translateX(-10px); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateX(20px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .print-out, .mini-paper, .ph-gulp .squirrel, .pop-bubble, .ph-go .squirrel, .pop-in, .fade-up, .fly-env { animation: none !important; }
+  .fly-env, .mini-paper { display: none; }
+}

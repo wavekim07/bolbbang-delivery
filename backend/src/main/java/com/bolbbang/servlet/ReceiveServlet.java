@@ -88,8 +88,9 @@ public class ReceiveServlet extends HttpServlet {
                 return;
             }
             // 이미 처리됐거나 반송된 경우 false → 그냥 현재 상태 화면으로
-            promises.receive(code, choice, me);
-            resp.sendRedirect(req.getContextPath() + "/r/" + code);
+            boolean ok = promises.receive(code, choice, me);
+            // 방금 받은 경우에만 축하 연출(도토리)을 한 번 보여 주려고 표시를 붙임
+            resp.sendRedirect(req.getContextPath() + "/r/" + code + (ok ? "?just=1" : ""));
         } catch (SQLException e) {
             log("수령 처리 DB 오류", e);
             resp.sendError(500);

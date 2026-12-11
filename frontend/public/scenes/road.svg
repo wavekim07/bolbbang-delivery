@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 240" width="390" height="240">
+  <!-- 배달 배경: 숲 사이 오솔길 -->
+  <defs>
+    <filter id="w"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="9"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dcecf6"/><stop offset="1" stop-color="#fbf3e2"/></linearGradient>
+  </defs>
+  <rect width="390" height="240" fill="url(#sky)"/>
+  <g filter="url(#w)" stroke="#4a2f1f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M60 46c-1-9 12-13 16-6 3-7 15-5 15 3 7 0 9 10 1 11H62c-7 0-7-8-2-8Z" fill="#fff"/>
+    <path d="M262 30c-2-11 14-16 19-7 4-8 19-6 19 4 9-1 12 12 2 14h-37c-8 0-9-11-3-11Z" fill="#fff"/>
+    <!-- 먼 산 -->
+    <path d="M-5 140l60-44 40 26 50-40 60 46 50-34 60 40 40-22 40 28v100H-5Z" fill="#c5e0c9"/>
+    <!-- 숲 뒷줄 (뾰족 나무) -->
+    <path d="M10 150l18-44 18 44Z" fill="#8fc289"/><path d="M28 168v-18" fill="none"/>
+    <path d="M300 146l20-50 20 50Z" fill="#8fc289"/><path d="M320 166v-20" fill="none"/>
+    <path d="M346 154l16-38 16 38Z" fill="#9ccb8b"/>
+    <!-- 들판 -->
+    <path d="M-5 160c80-10 300-14 400 0v90H-5Z" fill="#cfe6b8"/>
+    <!-- 구불구불 길 -->
+    <path d="M196 160c-20 8 30 18 10 30s-70 22-80 52h150c-14-24 54-32 20-50s-30-24-60-32Z" fill="#efd3a6"/>
+    <path d="M200 176c-6 4 6 8 0 12M188 206c-10 6 6 12-4 18" fill="none" stroke="#c9a57c" stroke-dasharray="5 6"/>
+    <!-- 앞쪽 둥근 나무 -->
+    <path d="M44 226v-40" fill="none" stroke-width="3"/><circle cx="44" cy="170" r="30" fill="#a7d295"/><circle cx="20" cy="186" r="15" fill="#a7d295"/>
+    <path d="M352 228v-44" fill="none" stroke-width="3"/><circle cx="352" cy="166" r="32" fill="#9ccb8b"/><circle cx="378" cy="182" r="16" fill="#9ccb8b"/>
+    <!-- 이정표 -->
+    <path d="M292 212v-40" fill="none" stroke-width="3"/>
+    <path d="M276 172h36l8 8-8 8h-36Z" fill="#f2c27f"/>
+    <!-- 덤불·버섯·꽃 -->
+    <path d="M96 214c-6-12 10-18 16-10 6-8 20-4 18 8Z" fill="#b6dca3"/>
+    <path d="M250 222c0-8 12-8 12 0Z" fill="#e4613f"/><path d="M256 222v6" fill="none"/>
+    <circle cx="120" cy="230" r="4" fill="#f8b4a8"/><circle cx="270" cy="236" r="4" fill="#fff"/><circle cx="84" cy="236" r="4" fill="#fbe7a6"/>
+  </g>
+</svg>

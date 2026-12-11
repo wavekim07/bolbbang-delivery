@@ -18,8 +18,8 @@ export default function TabLayout() {
       <nav className="tabs">
         {TABS.map((t) => (
           <NavLink key={t.to} to={t.to} end={t.end} className={({ isActive }) => (isActive ? 'on' : '')}>
-            <span className="ti"><TabIcon name={t.icon} /></span>
-            <span>{t.label}</span>
+            {/* 우표 모양 탭: 톱니 테두리 + 안쪽 그림 */}
+            <span className="tab-stamp"><span className="tab-in"><TabIcon name={t.icon} /><span>{t.label}</span></span></span>
           </NavLink>
         ))}
       </nav>
