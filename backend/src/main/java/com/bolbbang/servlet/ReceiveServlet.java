@@ -1,7 +1,6 @@
 package com.bolbbang.servlet;
 
 import com.bolbbang.auth.Auth;
-import com.bolbbang.auth.MemberRules;
 import com.bolbbang.promise.PromiseDao;
 import com.bolbbang.promise.PromiseDao.Promise;
 import com.bolbbang.promise.ReceiptView;
@@ -10,7 +9,6 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
 import java.sql.SQLException;
 import java.util.Map;
@@ -77,17 +75,10 @@ public class ReceiveServlet extends HttpServlet {
             resp.sendError(400);
             return;
         }
-        String name = req.getParameter("name") == null ? "" : req.getParameter("name").strip();
         try {
             Promise p = promises.findByCode(code);
             if (p == null || p.hidden()) {
                 notFound(req, resp);
-                return;
-            }
-            String err = MemberRules.checkNickname(name);
-            if (err != null) {
-                resp.setStatus(400);
-                render(req, resp, p, err);
                 return;
             }
             Long me = Auth.memberId(req);
@@ -97,7 +88,7 @@ public class ReceiveServlet extends HttpServlet {
                 return;
             }
             // 이미 처리됐거나 반송된 경우 false → 그냥 현재 상태 화면으로
-            promises.receive(code, choice, me, name);
+            promises.receive(code, choice, me);
             resp.sendRedirect(req.getContextPath() + "/r/" + code);
         } catch (SQLException e) {
             log("수령 처리 DB 오류", e);
@@ -159,7 +150,6 @@ public class ReceiveServlet extends HttpServlet {
             throws ServletException, IOException {
         Map<String, Object> view = ReceiptView.of(p);
         Long me = Auth.memberId(req);
-        HttpSession s = req.getSession(false);
         req.setAttribute("r", view);
         try {
             com.bolbbang.promise.ProposalDao.Waiting w = proposals.waiting(p.id());
@@ -182,7 +172,6 @@ public class ReceiveServlet extends HttpServlet {
         req.setAttribute("code", p.code());
         req.setAttribute("error", error);
         req.setAttribute("mine", me != null && me == p.issuerId());
-        req.setAttribute("myNickname", s == null ? "" : s.getAttribute(Auth.NICKNAME));
         req.setAttribute("base", publicBase());
         resp.setHeader("Referrer-Policy", "no-referrer"); // 링크 코드가 다른 사이트로 새지 않게
         resp.setHeader("X-Robots-Tag", "noindex");

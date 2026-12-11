@@ -202,7 +202,8 @@ public class PromiseDao {
      * 회원이면 receiver_id도 넣음 (보낸 사람 본인은 못 받음). 이력은 회원이면 member_id, 비회원이면 actor_name.
      * @return 바뀌었으면 true
      */
-    public boolean receive(String code, String newStatus, Long receiverId, String receiverName) throws SQLException {
+    /** 받은 사람 이름은 보낸 사람이 적은 그대로 둔다(받는 쪽이 바꿀 수 없음, 12-11 결정) */
+    public boolean receive(String code, String newStatus, Long receiverId) throws SQLException {
         String action = switch (newStatus) {
             case "ACTIVE" -> "ACCEPT";
             case "GREETING" -> "GREET";
@@ -213,8 +214,9 @@ public class PromiseDao {
             c.setAutoCommit(false);
             try {
                 long id;
+                String receiverName;
                 try (PreparedStatement ps = c.prepareStatement(
-                        "SELECT promise_id FROM promises WHERE code = ? AND status = 'PENDING' AND is_hidden = FALSE "
+                        "SELECT promise_id, receiver_name FROM promises WHERE code = ? AND status = 'PENDING' AND is_hidden = FALSE "
                                 + "AND created_at + INTERVAL return_days DAY > NOW() AND (? IS NULL OR issuer_id <> ?) FOR UPDATE")) {
                     ps.setString(1, code);
                     if (receiverId == null) { ps.setNull(2, Types.BIGINT); ps.setNull(3, Types.BIGINT); }
@@ -222,16 +224,16 @@ public class PromiseDao {
                     try (ResultSet rs = ps.executeQuery()) {
                         if (!rs.next()) { c.rollback(); return false; }
                         id = rs.getLong(1);
+                        receiverName = rs.getString(2);
                     }
                 }
                 try (PreparedStatement ps = c.prepareStatement(
-                        "UPDATE promises SET status = ?, receiver_id = ?, receiver_name = ?, accepted_at = NOW(), "
+                        "UPDATE promises SET status = ?, receiver_id = ?, accepted_at = NOW(), "
                                 + "closed_at = CASE WHEN ? = 'ACTIVE' THEN NULL ELSE NOW() END WHERE promise_id = ?")) {
                     ps.setString(1, newStatus);
                     if (receiverId == null) ps.setNull(2, Types.BIGINT); else ps.setLong(2, receiverId);
-                    ps.setString(3, receiverName);
-                    ps.setString(4, newStatus);
-                    ps.setLong(5, id);
+                    ps.setString(3, newStatus);
+                    ps.setLong(4, id);
                     ps.executeUpdate();
                 }
                 try (PreparedStatement ps = c.prepareStatement(

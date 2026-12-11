@@ -50,11 +50,8 @@
         <p class="muted">내가 보낸 영수증이에요. 이 링크를 상대에게 보내 주세요.</p>
       </c:when>
       <c:otherwise>
+        <p class="to"><b><c:out value="${r.receiverName}"/></b>님 앞으로 온 영수증이에요</p>
         <form method="post" action="/r/${code}">
-          <label>내 닉네임
-            <input type="text" name="name" maxlength="10" required placeholder="예: 민수"
-                   value="<c:out value='${not empty param.name ? param.name : myNickname}'/>">
-          </label>
           <c:if test="${not empty error}"><p class="warn" role="alert"><c:out value="${error}"/></p></c:if>
           <button class="btn primary" name="choice" value="ACTIVE">약속으로 남기기</button>
           <button class="btn" name="choice" value="GREETING">인사로만 남기기</button>
