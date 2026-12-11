@@ -42,7 +42,7 @@ public class AuthServlet extends HttpServlet {
         try {
             Member m = members.find(id);
             if (m == null) { // 세션은 남았는데 회원이 없는 경우
-                Auth.logout(req);
+                Auth.logout(req, resp);
                 Json.send(resp, 401, Msg.of("로그인이 필요해요"));
                 return;
             }
@@ -56,7 +56,7 @@ public class AuthServlet extends HttpServlet {
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         String path = req.getPathInfo() == null ? "" : req.getPathInfo();
         if ("/logout".equals(path)) {
-            Auth.logout(req);
+            Auth.logout(req, resp);
             resp.setStatus(204);
             return;
         }
@@ -97,7 +97,7 @@ public class AuthServlet extends HttpServlet {
             Json.send(resp, 409, Msg.of("이미 쓰고 있는 아이디예요"));
             return;
         }
-        Auth.login(req, m.id(), m.nickname());
+        Auth.login(req, resp, m.id(), m.nickname());
         Json.send(resp, 201, view(m));
     }
 
@@ -116,7 +116,7 @@ public class AuthServlet extends HttpServlet {
             Json.send(resp, 401, Msg.of("아이디 또는 비밀번호가 맞지 않아요"));
             return;
         }
-        Auth.login(req, m.id(), m.nickname());
+        Auth.login(req, resp, m.id(), m.nickname());
         Json.send(resp, 200, view(m));
     }
 

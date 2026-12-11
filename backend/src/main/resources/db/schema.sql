@@ -103,3 +103,13 @@ CREATE TABLE reports (
   FOREIGN KEY (reporter_id) REFERENCES members(member_id),
   FOREIGN KEY (handled_by) REFERENCES members(member_id)
 );
+
+-- 로그인 유지 토큰 (12-11). 쿠키에는 무작위 토큰, DB에는 그 SHA-256 값만 저장
+CREATE TABLE login_tokens (
+  token_hash CHAR(64) PRIMARY KEY,
+  member_id BIGINT NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  expires_at DATETIME NOT NULL,
+  INDEX idx_login_tokens_member (member_id),
+  FOREIGN KEY (member_id) REFERENCES members(member_id)
+);

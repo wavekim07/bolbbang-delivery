@@ -25,7 +25,11 @@ public class DbInitListener implements ServletContextListener {
     public void contextInitialized(ServletContextEvent sce) {
         try (Connection c = Db.get()) {
             if (tableExists(c, "members")) {
-                sce.getServletContext().log("DB 초기화: 테이블이 이미 있어 건너뜀");
+                // 이미 있는 DB에는 나중에 추가한 테이블만 만듦 (IF NOT EXISTS라 여러 번 실행해도 안전)
+                try (Statement st = c.createStatement()) {
+                    for (String sql : statements("/db/migrate.sql")) st.execute(sql);
+                }
+                sce.getServletContext().log("DB 초기화: 테이블이 이미 있어 추가분(migrate.sql)만 확인함");
                 return;
             }
             c.setAutoCommit(false);
