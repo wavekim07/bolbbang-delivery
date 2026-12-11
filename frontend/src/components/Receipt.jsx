@@ -15,15 +15,16 @@ function formatDate(iso) {
 export default function Receipt({ p, animateStamp = false }) {
   const status = p.state ?? (p.returned ? '반송' : STATUS[p.status] ?? p.status)
   return (
-    <div className="receipt">
+    <div className="receipt-wrap"><div className="receipt">
       {p.stampWord && <Stamp word={p.stampWord} date={p.stampDate} animate={animateStamp} />}
-      <b>볼빵빵 영수증</b>
-      <div>No. {p.no}</div>
+      <b className="r-title">볼빵빵 영수증</b>
+      <div className="r-no">No. {p.no}</div>
       <div className="cut" />
-      <div>보낸 사람: {p.issuerName} → {p.receiverName}</div>
+      <div>보낸 사람: {p.issuerName}</div>
+      <div>받는 사람: {p.receiverName}</div>
       <div>품목: {p.content} ({p.direction === 'GIVE' ? '쏠게' : '받을게'})</div>
       <div>날짜: {formatDate(p.dueDate)}{p.placeNote ? ` · 장소: ${p.placeNote}` : ''}</div>
       <div>상태: {status}</div>
-    </div>
+    </div></div>
   )
 }

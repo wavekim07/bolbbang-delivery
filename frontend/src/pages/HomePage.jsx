@@ -20,7 +20,7 @@ function lineOf(i) {
   return who
 }
 function subOf(i) {
-  if (i.state === '날짜 미정') return `날짜 미정 · ${i.days}일째`
+  if (i.state === '날짜 미정') return `날짜 미정 · ${i.days === 0 ? '오늘 받음' : `${i.days}일째`}`
   if (i.state === '삼켜버렸어요') return `볼 속에 ${i.days}일째 · 날짜 잡고 퉤! 꺼내 보세요`
   if (i.state === '확인 필요') return `${i.dueLabel} 지남 · 지켰나요?`
   if (i.state === '예정') return `${i.dueLabel} · 예정${i.placeNote ? ` · ${i.placeNote}` : ''}`
