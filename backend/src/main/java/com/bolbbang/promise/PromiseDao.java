@@ -1,0 +1,169 @@
+package com.bolbbang.promise;
+
+import com.bolbbang.util.Db;
+import java.sql.Connection;
+import java.sql.Date;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.SQLIntegrityConstraintViolationException;
+import java.sql.Statement;
+import java.sql.Timestamp;
+import java.sql.Types;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.HashMap;
+import java.util.Map;
+
+/** promises + promise_events. 상태를 바꾸는 일은 이력과 함께 한 트랜잭션으로 */
+public class PromiseDao {
+
+    public record NewPromise(long issuerId, String direction, Integer templateId, String receiverName,
+                             String content, LocalDate dueDate, String placeNote) {}
+
+    public record Promise(long id, String code, long issuerId, String issuerName, Long receiverId,
+                          String receiverName, String direction, Integer templateId, String templateKind,
+                          String content, LocalDate dueDate, String placeNote, String status,
+                          int gulpDays, int returnDays, LocalDateTime createdAt, LocalDateTime acceptedAt) {}
+
+    /** 발행: 기준일을 settings에서 읽어 약속에 복사 → INSERT → 이력(ISSUE). 코드가 겹치면 새로 뽑아 다시 시도 */
+    public Promise issue(NewPromise p) throws SQLException {
+        try (Connection c = Db.get()) {
+            c.setAutoCommit(false);
+            try {
+                if (p.templateId() != null && !templateActive(c, p.templateId())) {
+                    c.rollback();
+                    return null;
+                }
+                Map<String, Integer> days = settings(c);
+                long id = -1;
+                for (int attempt = 0; attempt < 3 && id < 0; attempt++) {
+                    id = insert(c, p, Codes.next(), days.getOrDefault("GULP_DAYS", 30), days.getOrDefault("RETURN_DAYS", 7));
+                }
+                if (id < 0) throw new SQLException("코드 생성 3번 연속 충돌");
+                event(c, id, p.issuerId(), "ISSUE", null);
+                c.commit();
+                return find(c, id);
+            } catch (SQLException e) {
+                c.rollback();
+                throw e;
+            }
+        }
+    }
+
+    private static boolean templateActive(Connection c, int templateId) throws SQLException {
+        try (PreparedStatement ps = c.prepareStatement(
+                "SELECT 1 FROM promise_templates WHERE template_id = ? AND is_active = TRUE")) {
+            ps.setInt(1, templateId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        }
+    }
+
+    private static Map<String, Integer> settings(Connection c) throws SQLException {
+        Map<String, Integer> out = new HashMap<>();
+        try (PreparedStatement ps = c.prepareStatement(
+                "SELECT setting_key, setting_value FROM settings WHERE setting_key IN ('GULP_DAYS','RETURN_DAYS')");
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                try {
+                    out.put(rs.getString(1), Integer.parseInt(rs.getString(2).trim()));
+                } catch (NumberFormatException ignored) {
+                    // 잘못된 값이면 기본값 사용
+                }
+            }
+        }
+        return out;
+    }
+
+    /** 성공하면 새 번호, 코드가 겹치면 -1 */
+    private static long insert(Connection c, NewPromise p, String code, int gulp, int ret) throws SQLException {
+        String sql = "INSERT INTO promises (code, issuer_id, receiver_name, direction, template_id, content, "
+                + "due_date, place_note, gulp_days, return_days) VALUES (?,?,?,?,?,?,?,?,?,?)";
+        try (PreparedStatement ps = c.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+            ps.setString(1, code);
+            ps.setLong(2, p.issuerId());
+            ps.setString(3, p.receiverName());
+            ps.setString(4, p.direction());
+            if (p.templateId() == null) ps.setNull(5, Types.INTEGER); else ps.setInt(5, p.templateId());
+            ps.setString(6, p.content());
+            if (p.dueDate() == null) ps.setNull(7, Types.DATE); else ps.setDate(7, Date.valueOf(p.dueDate()));
+            ps.setString(8, p.placeNote());
+            ps.setInt(9, gulp);
+            ps.setInt(10, ret);
+            ps.executeUpdate();
+            try (ResultSet rs = ps.getGeneratedKeys()) {
+                rs.next();
+                return rs.getLong(1);
+            }
+        } catch (SQLIntegrityConstraintViolationException dup) {
+            return -1;
+        }
+    }
+
+    private static void event(Connection c, long promiseId, long memberId, String action, String memo)
+            throws SQLException {
+        try (PreparedStatement ps = c.prepareStatement(
+                "INSERT INTO promise_events (promise_id, member_id, action, memo) VALUES (?,?,?,?)")) {
+            ps.setLong(1, promiseId);
+            ps.setLong(2, memberId);
+            ps.setString(3, action);
+            ps.setString(4, memo);
+            ps.executeUpdate();
+        }
+    }
+
+    public Promise find(long id) throws SQLException {
+        try (Connection c = Db.get()) {
+            return find(c, id);
+        }
+    }
+
+    private static Promise find(Connection c, long id) throws SQLException {
+        String sql = "SELECT p.*, m.nickname AS issuer_name, t.kind AS template_kind FROM promises p "
+                + "JOIN members m ON m.member_id = p.issuer_id "
+                + "LEFT JOIN promise_templates t ON t.template_id = p.template_id WHERE p.promise_id = ?";
+        try (PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setLong(1, id);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (!rs.next()) return null;
+                Date due = rs.getDate("due_date");
+                Timestamp acc = rs.getTimestamp("accepted_at");
+                long recv = rs.getLong("receiver_id");
+                Long receiverId = rs.wasNull() ? null : recv;
+                int tid = rs.getInt("template_id");
+                Integer templateId = rs.wasNull() ? null : tid;
+                return new Promise(rs.getLong("promise_id"), rs.getString("code"), rs.getLong("issuer_id"),
+                        rs.getString("issuer_name"), receiverId, rs.getString("receiver_name"),
+                        rs.getString("direction"), templateId, rs.getString("template_kind"),
+                        rs.getString("content"), due == null ? null : due.toLocalDate(), rs.getString("place_note"),
+                        rs.getString("status"), rs.getInt("gulp_days"), rs.getInt("return_days"),
+                        rs.getTimestamp("created_at").toLocalDateTime(), acc == null ? null : acc.toLocalDateTime());
+            }
+        }
+    }
+
+    /** 보내기 취소: 내가 보냈고 아직 수령 대기일 때만. 바뀐 줄이 없으면 false */
+    public boolean cancel(long promiseId, long issuerId) throws SQLException {
+        try (Connection c = Db.get()) {
+            c.setAutoCommit(false);
+            try (PreparedStatement ps = c.prepareStatement(
+                    "UPDATE promises SET status = 'CANCELED', closed_at = NOW() "
+                            + "WHERE promise_id = ? AND issuer_id = ? AND status = 'PENDING'")) {
+                ps.setLong(1, promiseId);
+                ps.setLong(2, issuerId);
+                if (ps.executeUpdate() != 1) {
+                    c.rollback();
+                    return false;
+                }
+                event(c, promiseId, issuerId, "CANCEL", null);
+                c.commit();
+                return true;
+            } catch (SQLException e) {
+                c.rollback();
+                throw e;
+            }
+        }
+    }
+}

@@ -50,3 +50,18 @@ button, input { font: inherit; color: inherit; }
 .card { display: grid; gap: 6px; justify-items: center; padding: 18px 8px; background: #fff; border: 2px solid var(--line); border-radius: 16px; font-weight: 700; cursor: pointer; }
 .card:hover { border-color: var(--fur); }
 .card .emoji { font-size: 30px; }
+
+/* 발행 (F3·F5) */
+.hint { font-size: 12px; font-weight: 400; color: var(--muted); }
+.row-input { display: flex; gap: 6px; }
+.row-input input { flex: 1; min-width: 0; }
+.mini { padding: 0 14px; border-radius: 12px; border: 2px solid var(--line); background: #fff; font-weight: 700; }
+.mini:disabled { color: var(--muted); }
+.center-top { text-align: center; padding-top: 12px; }
+.center-top .squirrel { margin: 0 auto; }
+.receipt { text-align: left; background: #fffdf8; border: 2px dashed var(--ink); border-radius: 6px; padding: 14px 16px; margin: 12px 0 16px; font-family: ui-monospace, "D2Coding", monospace; font-size: 14px; line-height: 1.7; }
+.receipt .cut { border-top: 2px dashed var(--line); margin: 6px 0; }
+.share-link { width: 100%; padding: 10px; margin-bottom: 8px; border: 2px solid var(--line); border-radius: 12px; background: #fff; font-size: 13px; color: var(--muted); }
+.small { font-size: 12px; }
+.gap-top { margin-top: 10px; }
+.btn.danger { border-color: var(--warn); color: var(--warn); box-shadow: 0 3px 0 var(--warn); }

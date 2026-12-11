@@ -6,6 +6,8 @@ import RequireAuth from './auth/RequireAuth.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import HomePage from './pages/HomePage.jsx'
 import IssuePage from './pages/IssuePage.jsx'
+import IssueWritePage from './pages/IssueWritePage.jsx'
+import IssueDonePage from './pages/IssueDonePage.jsx'
 import Placeholder from './pages/Placeholder.jsx'
 
 export default function App() {
@@ -19,7 +21,8 @@ export default function App() {
             <Route element={<TabLayout />}>
               <Route index element={<HomePage />} />
               <Route path="issue" element={<IssuePage />} />
-              <Route path="issue/write" element={<Placeholder code="S4" title="내용 쓰기" pose="run" />} />
+              <Route path="issue/write" element={<IssueWritePage />} />
+              <Route path="issue/done/:id" element={<IssueDonePage />} />
               <Route path="balance" element={<Placeholder code="S8" title="잔고" />} />
               <Route path="recap" element={<Placeholder code="S9" title="2026 Recap" pose="yay" />} />
               <Route path="promises/:id" element={<Placeholder code="S6" title="영수증 상세" />} />
