@@ -259,3 +259,5 @@ button, input { font: inherit; color: inherit; }
 /* 12-11 GPT 검토: 읽어야 하는 작은 글(입력 이름표·안내·오류)은 손글씨 대신 본문 글꼴 */
 .form label { font-family: "Gowun Dodum", sans-serif; font-weight: 700; font-size: 15px; }
 .link-warn { margin: 10px 0 4px; padding: 8px 12px; background: #fff3d6; border: 2px dashed #e3b96a; border-radius: 12px; font-size: 13px; line-height: 1.5; text-align: left; }
+/* 제안 버튼: 글자가 길면 낱말 단위로 줄바꿈 ("지켰다고 / 알리기") */
+.grid3 .btn{word-break:keep-all;line-height:1.05}

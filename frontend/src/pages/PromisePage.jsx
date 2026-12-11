@@ -10,7 +10,7 @@ import Scene from '../components/Scene.jsx'
 // 이력 action → 화면 문구
 const ACTION = {
   ISSUE: '발행', CANCEL: '보내기 취소', ACCEPT: '수령 (약속으로)', GREET: '수령 (인사로만)', DECLINE: '받지 않음',
-  PROPOSE_DONE: '"지켰어요" 제안', PROPOSE_EXTEND: '날짜 바꾸기 제안', PROPOSE_CLOSE: '끝내기 제안',
+  PROPOSE_DONE: '지켰다고 알림', PROPOSE_EXTEND: '날짜 바꾸기 제안', PROPOSE_CLOSE: '끝내기 제안',
   APPROVE: '수락', REJECT: '거절', WITHDRAW: '제안 철회',
 }
 

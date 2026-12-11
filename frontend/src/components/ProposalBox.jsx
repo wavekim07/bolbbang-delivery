@@ -2,7 +2,9 @@ import { useState } from 'react'
 import { api } from '../api/client.js'
 import { proposalText } from './proposalText.js'
 
-const LABEL = { DONE: '지켰어요', EXTEND: '날짜 바꾸기', CLOSE: '끝내기' }
+// 지켰어요는 누르면 바로 끝나는 게 아니라 상대에게 알리는 단계라서 버튼은 "지켰다고 알리기" (12-11 파도김 결정, 완료 상태 이름은 "지켰어요" 유지)
+const LABEL = { DONE: '지켰다고 알리기', EXTEND: '날짜 바꾸기', CLOSE: '끝내기' }
+const SEND = { DONE: '상대에게 지켰다고 알리기', EXTEND: '"날짜 바꾸기" 제안 보내기', CLOSE: '"끝내기" 제안 보내기' }
 const HINT = {
   DONE: '약속을 지켰다고 상대에게 확인받아요.',
   EXTEND: '새 날짜를 골라 상대에게 물어봐요.',
@@ -96,7 +98,7 @@ export default function ProposalBox({ p, onChange }) {
             {MEMO.map((m) => <button type="button" key={m} className="chip" onClick={() => setMemo(m)}>{m}</button>)}
           </div>
           {error && <p className="warn">{error}</p>}
-          <button className="btn primary" disabled={busy}>{busy ? '보내는 중…' : `"${LABEL[type]}" 제안 보내기`}</button>
+          <button className="btn primary" disabled={busy}>{busy ? '보내는 중…' : SEND[type]}</button>
         </form>
       )}
     </div>

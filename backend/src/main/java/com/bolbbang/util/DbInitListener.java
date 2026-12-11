@@ -30,6 +30,7 @@ public class DbInitListener implements ServletContextListener {
                     for (String sql : statements("/db/migrate.sql")) st.execute(sql);
                 }
                 sce.getServletContext().log("DB 초기화: 테이블이 이미 있어 추가분(migrate.sql)만 확인함");
+                promoteAdmin(c, sce);
                 return;
             }
             c.setAutoCommit(false);
@@ -38,12 +39,31 @@ public class DbInitListener implements ServletContextListener {
                 for (String sql : statements("/db/seed.sql")) st.execute(sql);
                 c.commit();
                 sce.getServletContext().log("DB 초기화: 테이블과 기본 데이터를 만들었음");
+                c.setAutoCommit(true);
+                promoteAdmin(c, sce);
             } catch (SQLException e) {
                 c.rollback();
                 throw e;
             }
         } catch (Exception e) {
             sce.getServletContext().log("DB 초기화 실패 (서버는 계속 실행): " + e.getMessage());
+        }
+    }
+
+    /**
+     * 환경변수 ADMIN_LOGIN_ID 에 적은 아이디(쉼표로 여러 개)를 관리자로 바꿈.
+     * 관리자 가입 화면을 따로 두지 않고, 배포 설정(Railway 변수)을 바꿀 수 있는 사람만 관리자를 정하게 함.
+     * 아이디는 비밀이 아니라 환경변수에 둬도 됨. 아직 가입 전이면 가입 뒤 서버를 다시 켜면 적용됨
+     */
+    private static void promoteAdmin(Connection c, ServletContextEvent sce) throws SQLException {
+        String v = System.getenv("ADMIN_LOGIN_ID");
+        if (v == null || v.isBlank()) return;
+        try (java.sql.PreparedStatement ps = c.prepareStatement("UPDATE members SET role = 'ADMIN' WHERE login_id = ?")) {
+            for (String id : v.split(",")) {
+                if (id.isBlank()) continue;
+                ps.setString(1, id.strip());
+                if (ps.executeUpdate() > 0) sce.getServletContext().log("관리자 지정: " + id.strip());
+            }
         }
     }
 

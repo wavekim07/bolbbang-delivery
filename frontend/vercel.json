@@ -1,7 +1,24 @@
 {
   "rewrites": [
-    { "source": "/api/:path*", "destination": "https://bolbbang-delivery-production.up.railway.app/api/:path*" },
-    { "source": "/r/:path*", "destination": "https://bolbbang-delivery-production.up.railway.app/r/:path*" },
-    { "source": "/(.*)", "destination": "/index.html" }
+    {
+      "source": "/api/:path*",
+      "destination": "https://bolbbang-delivery-production.up.railway.app/api/:path*"
+    },
+    {
+      "source": "/r/:path*",
+      "destination": "https://bolbbang-delivery-production.up.railway.app/r/:path*"
+    },
+    {
+      "source": "/admin/:path*",
+      "destination": "https://bolbbang-delivery-production.up.railway.app/admin/:path*"
+    },
+    {
+      "source": "/admin",
+      "destination": "https://bolbbang-delivery-production.up.railway.app/admin"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
   ]
 }

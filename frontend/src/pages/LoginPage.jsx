@@ -7,12 +7,20 @@ import Scene from '../components/Scene.jsx'
 export default function LoginPage() {
   const { user, login, signup } = useAuth()
   const navigate = useNavigate()
-  const from = useLocation().state?.from ?? '/'
+  const location = useLocation()
+  const from = location.state?.from ?? '/'
+  // 관리자 화면(JSP)에서 온 경우 ?next=/admin/... → 로그인 뒤 그 페이지로 (React 밖이라 주소 이동). /admin 으로 시작할 때만 허용
+  const next = new URLSearchParams(location.search).get('next')
+  const toAdmin = next && /^\/admin\/(reports|stats|settings)$/.test(next) ? next : null
   const [mode, setMode] = useState('login')
   const [form, setForm] = useState({ loginId: '', password: '', nickname: '' })
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
+  if (user && toAdmin) {
+    window.location.replace(toAdmin)
+    return null
+  }
   if (user) return <Navigate to={from} replace />
 
   const isSignup = mode === 'signup'
@@ -25,7 +33,8 @@ export default function LoginPage() {
     try {
       if (isSignup) await signup(form.loginId.trim(), form.password, form.nickname.trim())
       else await login(form.loginId.trim(), form.password)
-      navigate(from, { replace: true })
+      if (toAdmin) window.location.replace(toAdmin)
+      else navigate(from, { replace: true })
     } catch (err) {
       setError(err.message)
     } finally {
