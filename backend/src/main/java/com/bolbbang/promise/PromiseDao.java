@@ -286,4 +286,30 @@ public class PromiseDao {
             }
         }
     }
+
+    /**
+     * 조용히 닫기 (F11): 삼켜버린 영수증을 내 영수증함에서만 숨김. 상대 화면·이력에는 아무 변화 없음(이벤트도 안 남김).
+     * 조건: 내가 보낸 사람이나 받은 사람, 진행 중(ACTIVE), 날짜 없음, 받은 지 기준일(gulp_days) 지남
+     */
+    public boolean hideGulped(long promiseId, long memberId) throws SQLException {
+        try (Connection c = Db.get(); PreparedStatement ps = c.prepareStatement(
+                "INSERT IGNORE INTO member_promise_views (member_id, promise_id) "
+                        + "SELECT ?, promise_id FROM promises WHERE promise_id = ? AND (issuer_id = ? OR receiver_id = ?) "
+                        + "AND status = 'ACTIVE' AND due_date IS NULL AND accepted_at + INTERVAL gulp_days DAY <= NOW()")) {
+            ps.setLong(1, memberId);
+            ps.setLong(2, promiseId);
+            ps.setLong(3, memberId);
+            ps.setLong(4, memberId);
+            ps.executeUpdate();
+        }
+        // 이미 숨겨져 있어도 성공으로 봄
+        try (Connection c = Db.get(); PreparedStatement ps = c.prepareStatement(
+                "SELECT 1 FROM member_promise_views WHERE member_id = ? AND promise_id = ?")) {
+            ps.setLong(1, memberId);
+            ps.setLong(2, promiseId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        }
+    }
 }

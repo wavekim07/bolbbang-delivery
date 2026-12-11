@@ -29,12 +29,14 @@ import java.util.regex.Pattern;
  *  POST /api/promises              발행 (F3)          → 201 + 영수증
  *  GET  /api/promises/{id}         영수증 하나 (S5·S6) → 보낸 사람·받은 사람만
  *  POST /api/promises/{id}/cancel  수령 전 보내기 취소 (F5)
+ *  POST /api/promises/{id}/hide    삼켜버린 영수증 조용히 닫기 (F11, 내 화면에서만)
  *  POST /api/promises/{id}/proposals                     제안 (F10) {type: DONE|EXTEND|CLOSE, newDueDate?, memo?}
  *  POST /api/promises/{id}/proposals/{pid}/approve|reject|withdraw
  */
 @WebServlet(urlPatterns = {"/api/promises", "/api/promises/*"})
 public class PromiseServlet extends HttpServlet {
     private static final Pattern ID = Pattern.compile("/(\\d{1,18})(/cancel)?");
+    private static final Pattern HIDE = Pattern.compile("/(\\d{1,18})/hide");
     private static final Pattern PROPOSE = Pattern.compile("/(\\d{1,18})/proposals");
     private static final Pattern DECIDE = Pattern.compile("/(\\d{1,18})/proposals/(\\d{1,18})/(approve|reject|withdraw)");
     private final PromiseDao promises = new PromiseDao();
@@ -79,6 +81,11 @@ public class PromiseServlet extends HttpServlet {
             out.put("other", iIssued ? p.receiverName() : p.issuerName());
             out.put("iGive", "GIVE".equals(p.direction()) == iIssued);
             out.put("dueLabel", com.bolbbang.promise.ReceiptView.date(p.dueDate()));
+            // S7 삼켜버렸어요 안내용: 받은 날과 볼 속에 있던 날 수
+            if (p.acceptedAt() != null) {
+                out.put("acceptedLabel", com.bolbbang.promise.ReceiptView.date(p.acceptedAt().toLocalDate()));
+                out.put("days", java.time.temporal.ChronoUnit.DAYS.between(p.acceptedAt().toLocalDate(), Kst.now().toLocalDate()));
+            }
             java.util.List<Map<String, Object>> events = new java.util.ArrayList<>();
             for (PromiseDao.Event e : promises.events(p.id())) {
                 Map<String, Object> ev = new LinkedHashMap<>();
@@ -132,6 +139,15 @@ public class PromiseServlet extends HttpServlet {
             Matcher dm = DECIDE.matcher(path);
             if (dm.matches()) {
                 decide(resp, me, Long.parseLong(dm.group(1)), Long.parseLong(dm.group(2)), dm.group(3));
+                return;
+            }
+            Matcher hm = HIDE.matcher(path);
+            if (hm.matches()) {
+                if (promises.hideGulped(Long.parseLong(hm.group(1)), me)) {
+                    Json.send(resp, 200, Msg.of("내 영수증함에서만 조용히 닫았어요"));
+                } else {
+                    Json.send(resp, 409, Msg.of("삼켜버린 영수증만 조용히 닫을 수 있어요"));
+                }
                 return;
             }
             Matcher m = ID.matcher(path);

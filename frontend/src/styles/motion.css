@@ -53,3 +53,10 @@
   .print-out, .mini-paper, .ph-gulp .squirrel, .pop-bubble, .ph-go .squirrel, .pop-in, .fade-up, .fly-env { animation: none !important; }
   .fly-env, .mini-paper { display: none; }
 }
+
+/* S7 퉤! 꺼내기: 볼에서 영수증이 튀어나옴 + 말풍선 통 */
+.spat .bubble { animation: bubble .7s ease-out both; background: var(--cap); color: #fff; }
+.spat .squirrel { animation: cheekPop .5s cubic-bezier(.3,1.6,.5,1) both; }
+.spit-out { animation: spitOut .7s cubic-bezier(.3,1.5,.5,1) both; }
+@keyframes spitOut { 0% { transform: translateY(-150px) scale(.2) rotate(-30deg); opacity: 0; } 50% { opacity: 1; } 100% { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .spat .bubble, .spat .squirrel, .spit-out { animation: none !important; } }

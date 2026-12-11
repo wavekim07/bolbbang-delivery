@@ -4,6 +4,8 @@ import { api } from '../api/client.js'
 import Squirrel from '../components/Squirrel.jsx'
 import Receipt from '../components/Receipt.jsx'
 import ProposalBox from '../components/ProposalBox.jsx'
+import GulpBox from '../components/GulpBox.jsx'
+import Scene from '../components/Scene.jsx'
 
 // 이력 action → 화면 문구
 const ACTION = {
@@ -12,6 +14,12 @@ const ACTION = {
   APPROVE: '수락', REJECT: '거절', WITHDRAW: '제안 철회',
 }
 
+// 받침에 따라 을/를 (한글이 아니면 "을(를)")
+function eulReul(word) {
+  const c = word.charCodeAt(word.length - 1)
+  if (c < 0xac00 || c > 0xd7a3) return '을(를)'
+  return (c - 0xac00) % 28 ? '을' : '를'
+}
 const POSE = { '확인 필요': 'worry', '삼켜버렸어요': 'gulp', 반송: 'worry', '보내기 취소': 'worry', 지켰어요: 'yay', '수령 대기': 'run' }
 
 // S6 영수증 상세 (F9) + 제안 (F10)
@@ -20,6 +28,7 @@ export default function PromisePage() {
   const [p, setP] = useState(null)
   const [error, setError] = useState('')
   const [copied, setCopied] = useState(false)
+  const [spat, setSpat] = useState(false)
 
   const load = useCallback(() => {
     api(`/promises/${id}`).then(setP).catch((e) => setError(e.message))
@@ -29,6 +38,7 @@ export default function PromisePage() {
   if (error) return <section className="page center"><Squirrel pose="worry" size={120} /><p className="warn">{error}</p><Link to="/">홈으로</Link></section>
   if (!p) return <section className="page center"><p className="muted">영수증을 꺼내는 중…</p></section>
 
+  const gulped = p.state === '삼켜버렸어요'
   const link = p.code ? `${window.location.origin}/r/${p.code}` : null
   async function copy() {
     await navigator.clipboard.writeText(link).catch(() => {})
@@ -37,6 +47,17 @@ export default function PromisePage() {
 
   return (
     <section className="page">
+      {gulped ? (
+        <>
+          {/* S7: 볼 속 장면. 퉤! 꺼내면 영수증이 튀어나옴 */}
+          <Scene scene="cheek" side="center" pose={spat ? 'yay' : 'gulp'} size={118} height={210} className={spat ? 'spat' : ''}
+            bubble={spat ? '퉤!' : '꿀꺽…'}>
+            <Link to="/" className="back on-scene">← 영수증함</Link>
+          </Scene>
+          <h1 className="gulp-title">{p.days}일 동안 아무도 안 찾아서<br />"{p.content}"{eulReul(p.content)} 삼켜버렸어요</h1>
+          <p className="muted center-text">{p.other} · {p.acceptedLabel} 수령 · 지워진 건 아니에요</p>
+        </>
+      ) : (<>
       <Link to="/" className="back">← 영수증함</Link>
       <div className="detail-head">
         <Squirrel pose={POSE[p.state] ?? 'idle'} size={72} />
@@ -45,8 +66,9 @@ export default function PromisePage() {
           <p className="muted">{p.iGive ? `내가 ${p.other}에게 쏠게` : `${p.other}님이 나에게 쏠게`} · {p.state}</p>
         </div>
       </div>
+      </>)}
 
-      <Receipt p={p} />
+      <div className={spat ? 'spit-out' : ''}><Receipt p={p} /></div>
 
       {p.status === 'PENDING' && link && !p.returned && (
         <div className="box">
@@ -56,7 +78,9 @@ export default function PromisePage() {
         </div>
       )}
 
-      <ProposalBox p={p} onChange={load} />
+      {gulped && !p.waiting
+        ? <GulpBox p={p} onChange={load} onSpit={() => setSpat(true)} />
+        : <ProposalBox p={p} onChange={load} />}
 
       <h2 className="h2">이력</h2>
       <ol className="timeline">
