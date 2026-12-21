@@ -53,8 +53,11 @@ public class PromiseServlet extends HttpServlet {
         if (path.isEmpty() || "/".equals(path)) {
             try {
                 java.util.List<Map<String, Object>> out = new java.util.ArrayList<>();
+                java.util.Set<Long> toAnswer = promises.toAnswerIds(me);
                 for (com.bolbbang.promise.Inbox.Item i : com.bolbbang.promise.Inbox.build(promises.listMine(me), Kst.now())) {
-                    out.add(com.bolbbang.promise.Inbox.view(i, me));
+                    Map<String, Object> v = com.bolbbang.promise.Inbox.view(i, me);
+                    v.put("toAnswer", toAnswer.contains(i.p().id())); // 상대 제안에 내가 답할 차례
+                    out.add(v);
                 }
                 Json.send(resp, 200, out);
             } catch (SQLException e) {
@@ -70,7 +73,8 @@ public class PromiseServlet extends HttpServlet {
         try {
             Promise p = promises.find(Long.parseLong(m.group(1)));
             // 남의 영수증은 있는지조차 알려 주지 않음 (404로 같게 답함)
-            if (p == null || (p.issuerId() != me && !me.equals(p.receiverId()))) {
+            // 관리자가 숨긴 영수증은 당사자에게도 열지 않음 (12-21 냉정 검토)
+            if (p == null || p.hidden() || (p.issuerId() != me && !me.equals(p.receiverId()))) {
                 Json.send(resp, 404, Msg.of("영수증을 찾을 수 없어요"));
                 return;
             }

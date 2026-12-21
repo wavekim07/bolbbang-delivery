@@ -26,6 +26,8 @@ import java.util.Map;
  */
 @WebServlet("/api/auth/*")
 public class AuthServlet extends HttpServlet {
+    private static final com.bolbbang.auth.LoginLimiter LIMITER = new com.bolbbang.auth.LoginLimiter();
+
     private final MemberDao members = new MemberDao();
 
     @Override
@@ -110,12 +112,19 @@ public class AuthServlet extends HttpServlet {
             Json.send(resp, 400, Msg.of("아이디와 비밀번호를 적어 주세요"));
             return;
         }
+        long now = System.currentTimeMillis();
+        if (LIMITER.blocked(loginId, now)) {
+            Json.send(resp, 429, Msg.of("여러 번 틀려서 잠시 막혔어요. 10분 뒤에 다시 해 주세요"));
+            return;
+        }
         Member m = members.login(loginId, password);
         if (m == null) {
+            LIMITER.fail(loginId, now);
             // 아이디가 틀렸는지 비밀번호가 틀렸는지 알려 주지 않음 (아이디 존재 여부 숨김)
             Json.send(resp, 401, Msg.of("아이디 또는 비밀번호가 맞지 않아요"));
             return;
         }
+        LIMITER.success(loginId);
         Auth.login(req, resp, m.id(), m.nickname());
         Json.send(resp, 200, view(m));
     }

@@ -9,6 +9,7 @@ import { iconOf } from '../components/kinds.js'
 // 필터 칩. 상태는 서버가 날짜로 계산해 줌 (group: WAITING·ONGOING·PAST, state: 예정·확인 필요…)
 const FILTERS = [
   { key: 'all', label: '전체', test: (i) => i.group !== 'PAST' },
+  { key: 'answer', label: '답할 제안', test: (i) => i.toAnswer },
   { key: 'ongoing', label: '진행 중', test: (i) => i.group === 'ONGOING' },
   { key: 'check', label: '확인 필요', test: (i) => i.state === '확인 필요' },
   { key: 'waiting', label: '대기', test: (i) => i.group === 'WAITING' },
@@ -44,19 +45,20 @@ export default function HomePage() {
   }, [])
 
   const counts = useMemo(() => Object.fromEntries(FILTERS.map((f) => [f.key, items ? items.filter(f.test).length : 0])), [items])
-  const shown = items ? items.filter(FILTERS.find((f) => f.key === filter).test) : []
+  // 답할 제안이 온 봉투를 맨 위로 (나머지 순서는 서버 정렬 그대로)
+  const shown = items ? items.filter(FILTERS.find((f) => f.key === filter).test).sort((a, b) => Number(b.toAnswer) - Number(a.toAnswer)) : []
   const inCheeks = counts.all
 
   return (
     <section className="page">
       <Scene scene="office" pose={inCheeks > 0 ? 'gulp' : 'idle'} size={96} height={210} sign="볼빵빵 우체국"
-        bubble={items ? (inCheeks > 0 ? <>볼 속에 <em>{inCheeks}장</em> 있어요!</> : '볼이 텅 비었어요') : '볼 속을 뒤지는 중…'}>
+        bubble={items ? (counts.answer > 0 ? <>제안이 <em>{counts.answer}개</em> 왔어요!</> : inCheeks > 0 ? <>볼 속에 <em>{inCheeks}장</em> 있어요!</> : '볼이 텅 비었어요') : '볼 속을 뒤지는 중…'}>
         <button type="button" className="logout" onClick={logout}>로그아웃</button>
       </Scene>
       <h1 className="sr-only">볼 속 영수증 {inCheeks}장</h1>
 
       <div className="chips" role="tablist">
-        {FILTERS.map((f) => (
+        {FILTERS.filter((f) => f.key !== 'answer' || counts.answer > 0).map((f) => (
           <button type="button" key={f.key} role="tab" aria-selected={filter === f.key}
             className={filter === f.key ? 'chip on' : 'chip'} onClick={() => setFilter(f.key)}>
             {f.label} {items && <i>{counts[f.key]}</i>}
@@ -92,9 +94,12 @@ export default function HomePage() {
                 <span className="to">{lineOf(i)}</span>
                 <b>{gulped ? `${i.content}` : i.content}</b>
                 <span className="meta">{subOf(i)}</span>
-                <span className={`state-tag ${TONE[i.state] ?? 'plain'}`}>{i.state === '예정' ? '약속 됐어요' : i.state}</span>
+                <span className="tags">
+                  <span className={`state-tag ${TONE[i.state] ?? 'plain'}`}>{i.state === '예정' ? '약속 됐어요' : i.state}</span>
+                  {i.toAnswer && <span className="state-tag answer">✉️ 제안이 왔어요</span>}
+                </span>
               </span>
-              {i.state === '확인 필요' && <span className="badge">!</span>}
+              {(i.state === '확인 필요' || i.toAnswer) && <span className="badge">!</span>}
             </Link>
           )
         })}

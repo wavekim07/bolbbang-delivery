@@ -151,6 +151,26 @@ public class PromiseDao {
     }
 
     /** 영수증함 (F8): 내가 보냈거나 받은 것. 관리자가 숨긴 것, 내가 화면에서 닫은 것(HIDDEN)은 뺌 */
+    /** 홈용: 내가 답해야 할(상대가 한) 기다리는 제안이 걸린 내 약속 번호. 퉁치기면 짝 영수증도 포함 */
+    public java.util.Set<Long> toAnswerIds(long memberId) throws SQLException {
+        String sql = "SELECT x.promise_id, x.partner_promise_id FROM proposals x JOIN promises p ON p.promise_id = x.promise_id "
+                + "WHERE x.state = 'WAITING' AND (p.issuer_id = ? OR p.receiver_id = ?) AND (x.proposer_id IS NULL OR x.proposer_id <> ?)";
+        java.util.Set<Long> out = new java.util.HashSet<>();
+        try (Connection c = Db.get(); PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setLong(1, memberId);
+            ps.setLong(2, memberId);
+            ps.setLong(3, memberId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    out.add(rs.getLong(1));
+                    long partner = rs.getLong(2);
+                    if (!rs.wasNull()) out.add(partner);
+                }
+            }
+        }
+        return out;
+    }
+
     /** 잔고용: 기다리는 제안이 걸린(퉁치기 짝 포함) 내 약속 번호. 이런 약속은 퉁치기 목록에서 뺌 */
     public java.util.Set<Long> busyIds(long memberId) throws SQLException {
         String sql = "SELECT x.promise_id, x.partner_promise_id FROM proposals x JOIN promises p ON p.promise_id = x.promise_id "

@@ -327,3 +327,7 @@ button, input { font: inherit; color: inherit; }
 .settle-col label:has(input:focus-visible) { outline: 3px solid var(--cap); }
 .settle-done { margin: 0 12px 14px; padding: 10px 12px; background: var(--mint); border-radius: 12px; font: 700 18px var(--hand); }
 .settle-note { margin: 0 14px 12px; }
+
+/* 홈: 답할 제안 (12-21) */
+.item .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.state-tag.answer { background: var(--cap); color: #fff; transform: rotate(1.5deg); }
