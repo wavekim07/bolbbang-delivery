@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import Squirrel from '../components/Squirrel.jsx'
 import Scene from '../components/Scene.jsx'
+import NoticeBell from '../components/NoticeBell.jsx'
 import { api } from '../api/client.js'
 import { useAuth } from '../auth/AuthContext.jsx'
 import { iconOf } from '../components/kinds.js'
@@ -53,6 +54,7 @@ export default function HomePage() {
     <section className="page">
       <Scene scene="office" pose={inCheeks > 0 ? 'gulp' : 'idle'} size={96} height={210} sign="볼빵빵 우체국"
         bubble={items ? (counts.answer > 0 ? <>제안이 <em>{counts.answer}개</em> 왔어요!</> : inCheeks > 0 ? <>볼 속에 <em>{inCheeks}장</em> 있어요!</> : '볼이 텅 비었어요') : '볼 속을 뒤지는 중…'}>
+        <NoticeBell />
         <button type="button" className="logout" onClick={logout}>로그아웃</button>
       </Scene>
       <h1 className="sr-only">볼 속 영수증 {inCheeks}장</h1>

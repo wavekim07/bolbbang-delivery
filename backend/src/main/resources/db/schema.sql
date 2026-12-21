@@ -113,3 +113,10 @@ CREATE TABLE login_tokens (
   INDEX idx_login_tokens_member (member_id),
   FOREIGN KEY (member_id) REFERENCES members(member_id)
 );
+
+-- 알림함 읽은 시각 (12-21). 알림 목록은 promise_events 에서 계산
+CREATE TABLE notice_seen (
+  member_id BIGINT PRIMARY KEY,
+  seen_at DATETIME NOT NULL,
+  FOREIGN KEY (member_id) REFERENCES members(member_id)
+);

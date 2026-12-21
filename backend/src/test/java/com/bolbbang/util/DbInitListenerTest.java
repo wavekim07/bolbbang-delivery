@@ -8,9 +8,9 @@ import org.junit.jupiter.api.Test;
 
 class DbInitListenerTest {
     @Test
-    void 스키마는_테이블_9개_문장으로_나뉨() throws Exception {
+    void 스키마는_테이블_10개_문장으로_나뉨() throws Exception {
         List<String> sqls = DbInitListener.statements("/db/schema.sql");
-        assertEquals(9, sqls.size());
+        assertEquals(10, sqls.size());
         assertTrue(sqls.stream().allMatch(s -> s.startsWith("CREATE TABLE")));
     }
 
@@ -21,9 +21,11 @@ class DbInitListenerTest {
     }
 
     @Test
-    void 이전_DB용_추가_문장은_로그인_토큰_테이블() throws Exception {
+    void 이전_DB용_추가_문장은_나중에_만든_테이블만() throws Exception {
         List<String> sqls = DbInitListener.statements("/db/migrate.sql");
-        assertEquals(1, sqls.size());
+        assertEquals(2, sqls.size());
         assertTrue(sqls.get(0).contains("login_tokens"));
+        assertTrue(sqls.get(1).contains("notice_seen"));
+        assertTrue(sqls.stream().allMatch(q -> q.startsWith("CREATE TABLE IF NOT EXISTS")));
     }
 }

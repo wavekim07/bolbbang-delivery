@@ -8,3 +8,10 @@ CREATE TABLE IF NOT EXISTS login_tokens (
   INDEX idx_login_tokens_member (member_id),
   FOREIGN KEY (member_id) REFERENCES members(member_id)
 );
+
+-- 12-21: 알림함에서 어디까지 읽었는지 (알림 자체는 promise_events 에서 만듦)
+CREATE TABLE IF NOT EXISTS notice_seen (
+  member_id BIGINT PRIMARY KEY,
+  seen_at DATETIME NOT NULL,
+  FOREIGN KEY (member_id) REFERENCES members(member_id)
+);

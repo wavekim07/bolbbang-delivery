@@ -331,3 +331,23 @@ button, input { font: inherit; color: inherit; }
 /* 홈: 답할 제안 (12-21) */
 .item .tags { display: flex; flex-wrap: wrap; gap: 6px; }
 .state-tag.answer { background: var(--cap); color: #fff; transform: rotate(1.5deg); }
+
+/* 알림함 (12-21) */
+.bell { position: absolute; top: 8px; left: 10px; z-index: 4; width: 38px; height: 38px; border-radius: 50%; border: 2px solid var(--ink); background: #fffaf0; font-size: 19px; cursor: pointer; box-shadow: 0 2px 0 var(--ink); }
+.bell b { position: absolute; top: -6px; right: -8px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: var(--cap); color: #fff; font: 700 13px/20px "Gowun Dodum", sans-serif; border: 1.6px solid var(--ink); }
+.bell.ring span { display: inline-block; animation: ring 1.6s ease-in-out infinite; transform-origin: 50% 10%; }
+@keyframes ring { 0%, 60%, 100% { transform: rotate(0) } 10% { transform: rotate(16deg) } 20% { transform: rotate(-14deg) } 30% { transform: rotate(10deg) } 40% { transform: rotate(-6deg) } }
+@media (prefers-reduced-motion: reduce) { .bell.ring span { animation: none; } }
+.np-dim { position: fixed; inset: 0; z-index: 40; background: #4a2f1f2e; }
+.notice-panel { position: fixed; top: 56px; left: 50%; transform: translateX(-50%); width: min(calc(100vw - 20px), 460px); z-index: 41; max-height: 70vh; overflow: auto; padding: 10px 12px; background: var(--paper); border-radius: 16px; box-shadow: 0 8px 20px #4a2f1f33; text-align: left; }
+.np-head { display: flex; justify-content: space-between; align-items: center; }
+.np-head b { font: 700 22px var(--hand); }
+.np-close { border: 0; background: none; font-size: 18px; cursor: pointer; color: var(--muted); }
+.notice-panel ul { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 6px; }
+.notice-panel li a { display: grid; gap: 1px; padding: 8px 10px; border-radius: 10px; background: #fff; border: 1.6px solid var(--line); color: var(--ink); text-decoration: none; }
+.notice-panel li.new a { border-color: var(--cap); background: #fff4ef; }
+.notice-panel li.new .np-text::before { content: "새 소식 "; color: var(--cap); font: 700 14px var(--hand); }
+.np-text { font-size: 14px; }
+.np-sub { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.np-at { font-size: 11px; color: var(--muted); justify-self: end; }
+.np-foot { margin: 8px 0 0; }
