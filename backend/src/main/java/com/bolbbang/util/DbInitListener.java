@@ -31,6 +31,7 @@ public class DbInitListener implements ServletContextListener {
                 }
                 sce.getServletContext().log("DB 초기화: 테이블이 이미 있어 추가분(migrate.sql)만 확인함");
                 promoteAdmin(c, sce);
+                seedDemo(c, sce);
                 return;
             }
             c.setAutoCommit(false);
@@ -41,6 +42,7 @@ public class DbInitListener implements ServletContextListener {
                 sce.getServletContext().log("DB 초기화: 테이블과 기본 데이터를 만들었음");
                 c.setAutoCommit(true);
                 promoteAdmin(c, sce);
+                seedDemo(c, sce);
             } catch (SQLException e) {
                 c.rollback();
                 throw e;
@@ -64,6 +66,15 @@ public class DbInitListener implements ServletContextListener {
                 ps.setString(1, id.strip());
                 if (ps.executeUpdate() > 0) sce.getServletContext().log("관리자 지정: " + id.strip());
             }
+        }
+    }
+
+    /** 환경변수 DEMO_PASSWORD 가 있으면 체험 계정 demo 와 기록을 한 번 만듦 (이미 있으면 그대로) */
+    private static void seedDemo(Connection c, ServletContextEvent sce) {
+        try {
+            if (DemoSeeder.seed(c, System.getenv("DEMO_PASSWORD"))) sce.getServletContext().log("체험 계정 demo 를 만들었음");
+        } catch (SQLException e) {
+            sce.getServletContext().log("체험 계정 만들기 실패 (서버는 계속 실행): " + e.getMessage());
         }
     }
 
