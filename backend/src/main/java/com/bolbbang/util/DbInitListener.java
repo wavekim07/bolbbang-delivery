@@ -29,7 +29,7 @@ public class DbInitListener implements ServletContextListener {
                 try (Statement st = c.createStatement()) {
                     for (String sql : statements("/db/migrate.sql")) st.execute(sql);
                 }
-                sce.getServletContext().log("DB 초기화: 테이블이 이미 있어 추가분(migrate.sql)만 확인함");
+                out(sce, "DB 초기화: 테이블이 이미 있어 추가분(migrate.sql)만 확인함");
                 promoteAdmin(c, sce);
                 seedDemo(c, sce);
                 return;
@@ -39,7 +39,7 @@ public class DbInitListener implements ServletContextListener {
                 for (String sql : statements("/db/schema.sql")) st.execute(sql);
                 for (String sql : statements("/db/seed.sql")) st.execute(sql);
                 c.commit();
-                sce.getServletContext().log("DB 초기화: 테이블과 기본 데이터를 만들었음");
+                out(sce, "DB 초기화: 테이블과 기본 데이터를 만들었음");
                 c.setAutoCommit(true);
                 promoteAdmin(c, sce);
                 seedDemo(c, sce);
@@ -48,7 +48,7 @@ public class DbInitListener implements ServletContextListener {
                 throw e;
             }
         } catch (Exception e) {
-            sce.getServletContext().log("DB 초기화 실패 (서버는 계속 실행): " + e.getMessage());
+            out(sce, "DB 초기화 실패 (서버는 계속 실행): " + e.getMessage());
         }
     }
 
@@ -64,7 +64,7 @@ public class DbInitListener implements ServletContextListener {
             for (String id : v.split(",")) {
                 if (id.isBlank()) continue;
                 ps.setString(1, id.strip());
-                if (ps.executeUpdate() > 0) sce.getServletContext().log("관리자 지정: " + id.strip());
+                if (ps.executeUpdate() > 0) out(sce, "관리자 지정: " + id.strip());
             }
         }
     }
@@ -72,10 +72,16 @@ public class DbInitListener implements ServletContextListener {
     /** 환경변수 DEMO_PASSWORD 가 있으면 체험 계정 demo 와 기록을 한 번 만듦 (이미 있으면 그대로) */
     private static void seedDemo(Connection c, ServletContextEvent sce) {
         try {
-            if (DemoSeeder.seed(c, System.getenv("DEMO_PASSWORD"))) sce.getServletContext().log("체험 계정 demo 를 만들었음");
+            out(sce, "[체험 계정] " + DemoSeeder.seed(c, System.getenv("DEMO_PASSWORD")));
         } catch (SQLException e) {
-            sce.getServletContext().log("체험 계정 만들기 실패 (서버는 계속 실행): " + e.getMessage());
+            out(sce, "[체험 계정] 만들기 실패 (서버는 계속 실행): " + e.getMessage());
         }
+    }
+
+    /** Tomcat 로그 파일과 표준 출력(Railway Deploy Logs) 둘 다에 남김 */
+    private static void out(ServletContextEvent sce, String msg) {
+        sce.getServletContext().log(msg);
+        System.out.println("[bolbbang] " + msg);
     }
 
     private static boolean tableExists(Connection c, String table) throws SQLException {

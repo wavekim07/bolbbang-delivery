@@ -23,9 +23,11 @@ public final class DemoSeeder {
 
     public static final String DEMO_ID = "demo";
 
-    public static boolean seed(Connection c, String password) throws SQLException {
-        if (password == null || password.length() < 8) return false;
-        if (exists(c, DEMO_ID)) return false;
+    /** 결과를 한 줄로 돌려줌 (Railway 로그에 남김). 비밀번호 값은 절대 남기지 않음 */
+    public static String seed(Connection c, String password) throws SQLException {
+        if (password == null || password.isBlank()) return "DEMO_PASSWORD 없음 → 체험 계정 안 만듦";
+        if (password.length() < 8) return "DEMO_PASSWORD가 8자보다 짧음 → 체험 계정 안 만듦";
+        if (exists(c, DEMO_ID)) return "demo 아이디가 이미 있음 → 그대로 둠";
         boolean auto = c.getAutoCommit();
         c.setAutoCommit(false);
         try {
@@ -72,7 +74,7 @@ public final class DemoSeeder {
             proposal(c, p2, "EXTEND", null, today.plusDays(4), minsu, "그 주는 바빠서…", "WAITING", now.minusHours(3), null);
 
             c.commit();
-            return true;
+            return "체험 계정 demo 와 기록을 만들었음";
         } catch (SQLException e) {
             c.rollback();
             throw e;
