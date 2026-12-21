@@ -92,7 +92,7 @@ export default function BalancePage() {
                       <Link to={`/promises/${it.id}`}>
                         <span aria-hidden="true">{iconOf(it.templateKind)}</span>
                         <span className="c">{it.content}</span>
-                        <span className={`dir ${it.iGive ? 'mine' : ''}`}>{it.iGive ? '내가 쏨' : '받음'}</span>
+                        <span className={`dir ${it.iGive ? 'mine' : ''}`}>{it.busy ? '⏳ 제안 대기' : it.iGive ? '내가 쏨' : '받음'}</span>
                         <span className="st">{it.state === '날짜 미정' || it.state === '삼켜버렸어요' ? it.state : it.dueLabel || it.state}</span>
                       </Link>
                     </li>

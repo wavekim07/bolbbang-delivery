@@ -32,7 +32,7 @@ public class LedgerServlet extends HttpServlet {
         }
         try {
             if ("/api/balance".equals(req.getServletPath())) {
-                Json.send(resp, 200, Ledger.balance(promises.listMine(me), me, Kst.now()));
+                Json.send(resp, 200, Ledger.balance(promises.listMine(me), me, Kst.now(), promises.busyIds(me)));
                 return;
             }
             String range = req.getParameter("range") == null ? "year" : req.getParameter("range");

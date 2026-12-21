@@ -38,6 +38,11 @@ public final class Ledger {
 
     /** 진행 중(ACTIVE) 약속을 상대별로 묶음. 정렬은 화면에서(이름순·많은 순) */
     public static List<Map<String, Object>> balance(List<Promise> mine, long me, LocalDateTime now) {
+        return balance(mine, me, now, Set.of());
+    }
+
+    /** busy = 기다리는 제안이 걸린 약속 번호 (화면에서 "제안 대기 중" 표시, 퉁치기 후보에서 뺌) */
+    public static List<Map<String, Object>> balance(List<Promise> mine, long me, LocalDateTime now, Set<Long> busy) {
         Map<String, Map<String, Object>> byKey = new LinkedHashMap<>();
         for (Promise p : mine) {
             if (!"ACTIVE".equals(p.status())) continue;
@@ -63,6 +68,7 @@ public final class Ledger {
             it.put("iGive", give);
             it.put("state", ReceiptView.state(p, now));
             it.put("dueLabel", ReceiptView.date(p.dueDate()));
+            it.put("busy", busy.contains(p.id()));
             @SuppressWarnings("unchecked")
             List<Map<String, Object>> items = (List<Map<String, Object>>) row.get("items");
             items.add(it);

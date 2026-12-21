@@ -151,6 +151,25 @@ public class PromiseDao {
     }
 
     /** 영수증함 (F8): 내가 보냈거나 받은 것. 관리자가 숨긴 것, 내가 화면에서 닫은 것(HIDDEN)은 뺌 */
+    /** 잔고용: 기다리는 제안이 걸린(퉁치기 짝 포함) 내 약속 번호. 이런 약속은 퉁치기 목록에서 뺌 */
+    public java.util.Set<Long> busyIds(long memberId) throws SQLException {
+        String sql = "SELECT x.promise_id, x.partner_promise_id FROM proposals x JOIN promises p ON p.promise_id = x.promise_id "
+                + "WHERE x.state = 'WAITING' AND (p.issuer_id = ? OR p.receiver_id = ?)";
+        java.util.Set<Long> out = new java.util.HashSet<>();
+        try (Connection c = Db.get(); PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setLong(1, memberId);
+            ps.setLong(2, memberId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    out.add(rs.getLong(1));
+                    long partner = rs.getLong(2);
+                    if (!rs.wasNull()) out.add(partner);
+                }
+            }
+        }
+        return out;
+    }
+
     /** Recap용: 내 약속 중 삼켜진 뒤(받은 날 + gulp_days 이후) 날짜 잡기가 승인된 약속 번호 = "퉤! 꺼낸" 약속 */
     public java.util.Set<Long> spitIds(long memberId) throws SQLException {
         String sql = "SELECT DISTINCT p.promise_id FROM promises p JOIN proposals x ON x.promise_id = p.promise_id "

@@ -4,8 +4,9 @@ import { iconOf } from './kinds.js'
 
 // F18 퉁치기: 같은 사람과의 "내가 쏠 것" 하나 + "받을 것" 하나를 골라 맞바꾸자고 제안. 상대가 수락하면 둘 다 퉁침
 export default function SettleBox({ row, onDone }) {
-  const mine = row.items.filter((i) => i.iGive)
-  const theirs = row.items.filter((i) => !i.iGive)
+  // 이미 다른 제안이 기다리는 약속은 퉁치기 후보에서 뺌 (한 약속에 제안은 하나만)
+  const mine = row.items.filter((i) => i.iGive && !i.busy)
+  const theirs = row.items.filter((i) => !i.iGive && !i.busy)
   const [give, setGive] = useState(mine[0]?.id ?? null)
   const [take, setTake] = useState(theirs[0]?.id ?? null)
   const [busy, setBusy] = useState(false)
@@ -27,6 +28,9 @@ export default function SettleBox({ row, onDone }) {
   }
 
   if (msg) return <p className="settle-done">🤝 {msg}</p>
+  if (mine.length === 0 || theirs.length === 0) {
+    return <p className="muted small settle-note">지금은 다른 제안을 기다리는 약속이 있어서 퉁칠 짝이 없어요. 그 제안에 답한 뒤 해 보세요.</p>
+  }
 
   const pick = (list, value, set, name) => (
     <div className="settle-col">
