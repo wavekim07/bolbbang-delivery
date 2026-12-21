@@ -31,11 +31,11 @@ export default function RecapPage() {
   const label = RANGES.find((r) => r.key === range).label
   const total = d ? d.sent + d.got : 0
   const maxMonth = d ? Math.max(1, ...d.months) : 1
-  const thisMonth = new Date().getMonth()
+  const thisMonth = d ? d.thisMonth - 1 : -1 // 서버(한국 시간) 기준 이번 달
 
   return (
     <section className="page recap">
-      <Scene scene="office" pose={d && total > 0 ? 'yay' : 'idle'} size={92} height={190} sign={`${new Date().getFullYear()} Recap`}
+      <Scene scene="office" pose={d && total > 0 ? 'yay' : 'idle'} size={92} height={190} sign={d ? `${d.year} Recap` : 'Recap'}
         bubble={d ? (total > 0 ? <>{label} 영수증 <em>{total}장</em>!</> : '아직 기록이 없어요') : '기록 모으는 중…'} />
       <h1 className="recap-title">{user.nickname}님의 약속 기록</h1>
       <p className="muted small">나만 볼 수 있어요. 점수는 없고, 있었던 일만 모았어요.</p>

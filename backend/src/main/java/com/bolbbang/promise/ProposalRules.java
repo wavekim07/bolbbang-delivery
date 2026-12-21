@@ -7,7 +7,7 @@ public final class ProposalRules {
     private ProposalRules() {}
 
     public static String check(String type, String newDueRaw, LocalDate currentDue, String memo, LocalDate today) {
-        if (!"DONE".equals(type) && !"EXTEND".equals(type) && !"CLOSE".equals(type)) return "제안 종류가 맞지 않아요";
+        if (!"DONE".equals(type) && !"EXTEND".equals(type) && !"CLOSE".equals(type) && !"SETTLE".equals(type)) return "제안 종류가 맞지 않아요";
         if ("EXTEND".equals(type)) {
             if (newDueRaw == null || newDueRaw.isEmpty()) return "바꿀 날짜를 골라 주세요";
             String err = PromiseRules.checkDueDate(newDueRaw, today);

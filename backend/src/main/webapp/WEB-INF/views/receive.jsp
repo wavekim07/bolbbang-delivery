@@ -83,6 +83,10 @@
     <c:if test="${not empty w}">
       <div class="proposal">
         <c:choose>
+          <c:when test="${w.app}">
+            <b>⏳ <c:out value="${w.proposerName}"/>님의 제안: <c:out value="${w.text}"/></b>
+            <p class="muted small">퉁치기는 둘 다 가입한 사이의 기능이라 볼빵빵 배달부 앱의 잔고에서 답할 수 있어요</p>
+          </c:when>
           <c:when test="${w.byIssuer}">
             <b>⏳ <c:out value="${w.proposerName}"/>님의 제안: "<c:out value="${w.text}"/>"</b>
             <c:if test="${not empty w.memo}"><p class="quote">“<c:out value="${w.memo}"/>”</p></c:if>

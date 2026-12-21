@@ -69,4 +69,22 @@ class LedgerTest {
         assertEquals(1, months.get(10));
         assertEquals(3, months.get(11));
     }
+
+    @Test
+    void 퉁치기는_같은_회원과_반대방향_진행중_두개만() {
+        Promise give = p(1, ME, 2L, "민수", "GIVE", "ACTIVE", 1, "MEAL");     // 내가 민수에게 쏨
+        Promise take = p(2, 2, ME, "나", "GIVE", "ACTIVE", 1, "DRINK");       // 민수가 나에게 쏨
+        assertNull(Ledger.settleError(give, take, ME));
+        assertEquals("내가 쏘는 약속 하나와 받는 약속 하나를 골라 주세요",
+                Ledger.settleError(give, p(3, ME, 2L, "민수", "GIVE", "ACTIVE", 1, "MEAL"), ME));
+        assertEquals("같은 사람과의 약속끼리만 퉁칠 수 있어요",
+                Ledger.settleError(give, p(4, 3, ME, "나", "GIVE", "ACTIVE", 1, "MEAL"), ME));
+        assertEquals("진행 중인 약속끼리만 퉁칠 수 있어요",
+                Ledger.settleError(give, p(5, 2, ME, "나", "GIVE", "DONE", 1, "MEAL"), ME));
+        assertEquals("퉁치기는 둘 다 가입한 사이에서만 할 수 있어요",
+                Ledger.settleError(p(6, ME, null, "지은", "GIVE", "ACTIVE", 1, "MEAL"), p(7, ME, null, "지은", "TAKE", "ACTIVE", 1, "MEAL"), ME));
+        assertEquals("퉁칠 영수증 두 개를 골라 주세요",
+                Ledger.settleError(give, p(8, 2, 3L, "남", "GIVE", "ACTIVE", 1, "MEAL"), ME)); // 내 영수증 아님
+        assertEquals("퉁칠 영수증 두 개를 골라 주세요", Ledger.settleError(give, give, ME));
+    }
 }

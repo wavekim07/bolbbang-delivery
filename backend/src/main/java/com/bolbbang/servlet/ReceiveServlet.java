@@ -139,6 +139,13 @@ public class ReceiveServlet extends HttpServlet {
                 resp.sendError(400);
                 return;
             }
+            // 퉁치기는 회원끼리 앱에서만 답함 (링크로는 안 받음)
+            var wt = proposals.waiting(p.id());
+            if (wt != null && wt.id() == pid && "SETTLE".equals(wt.type())) {
+                resp.setStatus(400);
+                render(req, resp, p, "퉁치기는 앱의 잔고에서 답해 주세요");
+                return;
+            }
             // 링크를 가진 사람 = 받은 사람 쪽. 로그인한 그 회원이면 회원으로, 아니면 받은 사람 이름으로 기록
             Long memberId = me != null && me.equals(p.receiverId()) ? me : null;
             var actor = new com.bolbbang.promise.ProposalDao.Actor(
@@ -168,8 +175,10 @@ public class ReceiveServlet extends HttpServlet {
                 wv.put("text", switch (w.type()) {
                     case "EXTEND" -> "날짜를 " + ReceiptView.date(w.newDueDate()) + "로 바꾸기";
                     case "DONE" -> "약속 지켰어요";
+                    case "SETTLE" -> "‘" + w.partnerContent() + "’ 영수증과 퉁치기";
                     default -> "이번 약속 끝내기";
                 });
+                wv.put("app", "SETTLE".equals(w.type())); // 퉁치기는 회원끼리라 앱에서 답함
                 wv.put("memo", w.memo());
                 req.setAttribute("w", wv);
             }

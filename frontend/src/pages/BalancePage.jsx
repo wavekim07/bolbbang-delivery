@@ -4,6 +4,7 @@ import Scene from '../components/Scene.jsx'
 import Squirrel from '../components/Squirrel.jsx'
 import { api } from '../api/client.js'
 import { iconOf } from '../components/kinds.js'
+import SettleBox from '../components/SettleBox.jsx'
 
 // S8 잔고 (F13): 진행 중인 약속을 사람별로. 약속 하나 = 도토리 하나.
 // 점수나 순위는 만들지 않고 "누가 몇 개 더" 만 보여 줌 (PRD: 신용 점수 표현 안 함)
@@ -82,7 +83,7 @@ export default function BalancePage() {
                 <span className="side"><small>내가 쏠 것</small><Acorns n={r.give} mine /></span>
                 <span className="side"><small>받을 것</small><Acorns n={r.take} /></span>
                 <span className={`verdict ${r.give === r.take ? 'even' : ''}`}>{verdict(r)}</span>
-                <span className="fold" aria-hidden="true">{isOpen ? '접기 ▲' : `약속 ${r.items.length}개 보기 ▼`}</span>
+                <span className="fold" aria-hidden="true">{isOpen ? '접기 ▲' : `약속 ${r.items.length}개 보기${r.member && r.give > 0 && r.take > 0 ? ' · 퉁치기' : ''} ▼`}</span>
               </button>
               {isOpen && (
                 <ul className="ledger-items">
@@ -98,6 +99,8 @@ export default function BalancePage() {
                   ))}
                 </ul>
               )}
+              {isOpen && r.member && r.give > 0 && r.take > 0 && <SettleBox row={r} />}
+              {isOpen && !r.member && r.give > 0 && r.take > 0 && <p className="muted small settle-note">퉁치기는 둘 다 가입한 사이에서만 할 수 있어요.</p>}
             </div>
           )
         })}

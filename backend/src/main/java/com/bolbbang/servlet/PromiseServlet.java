@@ -102,11 +102,15 @@ public class PromiseServlet extends HttpServlet {
             if (w != null) {
                 Map<String, Object> wv = new LinkedHashMap<>();
                 wv.put("id", w.id());
+                wv.put("promiseId", w.promiseId()); // 퉁치기는 상대 영수증에 걸려 있을 수 있어서 답할 주소에 씀
                 wv.put("type", w.type());
                 wv.put("newDueLabel", com.bolbbang.promise.ReceiptView.date(w.newDueDate()));
                 wv.put("memo", w.memo());
                 wv.put("proposerName", w.proposerName());
-                wv.put("mine", w.proposerSide() == mySide);
+                wv.put("partnerId", w.partnerId());
+                wv.put("partnerContent", w.partnerContent());
+                // 회원이 한 제안은 회원 번호로, 비회원 제안은 자리(보낸 쪽/받은 쪽)로 내 제안인지 판단
+                wv.put("mine", w.proposerId() != null ? w.proposerId().equals(me) : w.proposerSide() == mySide);
                 out.put("waiting", wv);
             } else {
                 out.put("waiting", null);
@@ -230,8 +234,23 @@ public class PromiseServlet extends HttpServlet {
             Json.send(resp, 400, Msg.of(err));
             return;
         }
-        java.time.LocalDate newDue = "EXTEND".equals(type) ? java.time.LocalDate.parse(dueRaw) : null;
-        var r = proposals.propose(id, a, type, newDue, memo == null || memo.isEmpty() ? null : memo);
+        com.bolbbang.promise.ProposalDao.Result r;
+        if ("SETTLE".equals(type)) {
+            // 퉁치기 (F18): 맞바꿀 상대 영수증 번호가 필요하고, 같은 두 사람·반대 방향인지 먼저 확인
+            Promise partner = null;
+            if (body.has("partnerId") && body.get("partnerId").isJsonPrimitive()) {
+                try { partner = promises.find(body.get("partnerId").getAsLong()); } catch (NumberFormatException ignore) { }
+            }
+            String why = com.bolbbang.promise.Ledger.settleError(p, partner, me);
+            if (why != null) {
+                Json.send(resp, 400, Msg.of(why));
+                return;
+            }
+            r = proposals.proposeSettle(id, partner.id(), a, memo == null || memo.isEmpty() ? null : memo);
+        } else {
+            java.time.LocalDate newDue = "EXTEND".equals(type) ? java.time.LocalDate.parse(dueRaw) : null;
+            r = proposals.propose(id, a, type, newDue, memo == null || memo.isEmpty() ? null : memo);
+        }
         switch (r) {
             case OK -> Json.send(resp, 201, Msg.of("제안을 보냈어요. 상대가 수락하면 바뀌어요"));
             case WAITING_EXISTS -> Json.send(resp, 409, Msg.of("이미 기다리는 제안이 있어요. 답을 받거나 철회한 뒤 다시 해 주세요"));

@@ -313,3 +313,17 @@ button, input { font: inherit; color: inherit; }
 .mb span { align-self: end; min-height: 2px; background: #b9744a; border-radius: 4px 4px 0 0; }
 .mb.now span { background: var(--cap); }
 .mb small { font-size: 11px; color: var(--muted); border-top: 1.6px solid var(--line); padding-top: 1px; }
+
+/* ───── F18 퉁치기 ───── */
+.settle { margin: 0 12px 14px; padding: 12px; border: 2.4px dashed var(--ink); border-radius: 14px; background: var(--butter); display: grid; gap: 8px; }
+.settle > b { font: 700 21px var(--hand); }
+.settle-grid { display: grid; grid-template-columns: 1fr auto 1fr; gap: 6px; align-items: start; }
+.settle-grid small { display: block; color: var(--muted); font-size: 12px; margin-bottom: 3px; }
+.settle .swap { align-self: center; font: 700 26px var(--hand); color: var(--cap); }
+.settle-col { display: grid; gap: 5px; }
+.settle-col label { display: block; padding: 6px 8px; background: #fff; border: 2px solid var(--line); border-radius: 10px; font-size: 13px; cursor: pointer; }
+.settle-col label.on { border-color: var(--ink); box-shadow: 0 2px 0 var(--ink); }
+.settle-col input { position: absolute; opacity: 0; pointer-events: none; }
+.settle-col label:has(input:focus-visible) { outline: 3px solid var(--cap); }
+.settle-done { margin: 0 12px 14px; padding: 10px 12px; background: var(--mint); border-radius: 12px; font: 700 18px var(--hand); }
+.settle-note { margin: 0 14px 12px; }

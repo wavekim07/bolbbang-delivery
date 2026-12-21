@@ -150,6 +150,7 @@ public final class Ledger {
         List<Integer> m = new ArrayList<>();
         for (int v : months) m.add(v);
         out.put("year", year);
+        out.put("thisMonth", now.getMonthValue());
         out.put("months", m);
         return out;
     }
@@ -162,5 +163,24 @@ public final class Ledger {
     /** 가장 많은 것. 같으면 먼저 나온 것(최근 약속부터 들어오므로 최근 쪽) */
     static String top(Map<String, Integer> counts) {
         return counts.entrySet().stream().max(Comparator.comparingInt(Map.Entry::getValue)).map(Map.Entry::getKey).orElse(null);
+    }
+
+    // ───── 퉁치기 (F18) ─────
+
+    /**
+     * 퉁치기 할 수 있는 두 영수증인지. 맞으면 null, 아니면 화면 문장.
+     * 조건: 둘 다 내 영수증, 둘 다 진행 중, 같은 상대(둘 다 가입한 회원 사이), 한쪽은 내가 쏘고 한쪽은 받음.
+     * 비회원은 이름만으로는 같은 사람인지 확실히 알 수 없어서 제외함.
+     */
+    public static String settleError(Promise a, Promise b, long me) {
+        if (a == null || b == null || a.id() == b.id()) return "퉁칠 영수증 두 개를 골라 주세요";
+        for (Promise p : List.of(a, b)) {
+            if (p.issuerId() != me && (p.receiverId() == null || p.receiverId() != me)) return "퉁칠 영수증 두 개를 골라 주세요";
+            if (p.hidden() || !"ACTIVE".equals(p.status())) return "진행 중인 약속끼리만 퉁칠 수 있어요";
+            if (p.receiverId() == null) return "퉁치기는 둘 다 가입한 사이에서만 할 수 있어요";
+        }
+        if (!key(a, me).equals(key(b, me))) return "같은 사람과의 약속끼리만 퉁칠 수 있어요";
+        if (iGive(a, me) == iGive(b, me)) return "내가 쏘는 약속 하나와 받는 약속 하나를 골라 주세요";
+        return null;
     }
 }

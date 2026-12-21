@@ -13,7 +13,8 @@ class ProposalRulesTest {
     void 종류() {
         assertNull(ProposalRules.check("DONE", null, null, null, TODAY));
         assertNull(ProposalRules.check("CLOSE", null, null, "미안해 이번엔 못 하겠어", TODAY));
-        assertNotNull(ProposalRules.check("SETTLE", null, null, null, TODAY)); // 퉁치기는 P1
+        assertNull(ProposalRules.check("SETTLE", null, null, null, TODAY)); // 퉁치기(12-21 추가): 상대 영수증 조건은 Ledger.settleError
+        assertNotNull(ProposalRules.check("WHATEVER", null, null, null, TODAY));
         assertNotNull(ProposalRules.check(null, null, null, null, TODAY));
     }
 

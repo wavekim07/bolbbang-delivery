@@ -48,11 +48,13 @@ export default function ProposalBox({ p, onChange }) {
 
   const w = p.waiting
   if (w) {
-    const base = `/promises/${p.id}/proposals/${w.id}`
+    // 퉁치기 제안은 짝 영수증에 걸려 있을 수 있어서 제안이 걸린 영수증 번호(promiseId)로 답함
+    const base = `/promises/${w.promiseId ?? p.id}/proposals/${w.id}`
     return (
       <div className="box waiting">
         <b>⏳ {w.mine ? '내 제안' : `${w.proposerName}님의 제안`}: "{proposalText(w)}"</b>
         {w.memo && <p className="quote">“{w.memo}”</p>}
+        {w.type === 'SETTLE' && <p className="muted small">수락하면 두 영수증이 모두 “퉁침”으로 끝나요.</p>}
         {w.mine ? (
           <>
             <p className="muted small">{p.other}님의 답을 기다려요. 받는 사람은 앱이나 받은 링크에서 답할 수 있어요.</p>

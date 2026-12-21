@@ -13,7 +13,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 /**
- * 제안 (F10): 지켰어요(DONE)·날짜 바꾸기(EXTEND)·끝내기(CLOSE).
+ * 제안 (F10): 지켰어요(DONE)·날짜 바꾸기(EXTEND)·끝내기(CLOSE)·퉁치기(SETTLE, F18).
  * 규칙 1: 바꾸는 일은 모두 "제안 → 상대 수락". 상대가 수락해야 약속이 바뀜.
  * 규칙 2: 약속당 기다리는 제안은 1개 (DB의 UNIQUE(promise_id, active_flag)가 막음).
  * 규칙 3: 수락·거절·철회는 약속 줄을 먼저 잠그고(FOR UPDATE) 제안·약속·이력을 한 트랜잭션으로 바꿈.
@@ -28,8 +28,9 @@ public class ProposalDao {
 
     public enum Result { OK, NOT_FOUND, NOT_ACTIVE, WAITING_EXISTS, NOT_ALLOWED }
 
-    public record Waiting(long id, String type, LocalDate newDueDate, String memo, Side proposerSide,
-                          String proposerName, LocalDateTime createdAt) {}
+    /** promiseId = 제안이 걸린 영수증. 퉁치기면 partnerId·partnerContent 에 맞바꿀 영수증 */
+    public record Waiting(long id, long promiseId, String type, LocalDate newDueDate, String memo, Side proposerSide,
+                          Long proposerId, String proposerName, LocalDateTime createdAt, Long partnerId, String partnerContent) {}
 
     private record Locked(long issuerId, String status) {}
 
@@ -65,6 +66,7 @@ public class ProposalDao {
                 Locked p = lock(c, promiseId);
                 if (p == null) { c.rollback(); return Result.NOT_FOUND; }
                 if (!"ACTIVE".equals(p.status())) { c.rollback(); return Result.NOT_ACTIVE; }
+                if (partnerOfWaiting(c, promiseId)) { c.rollback(); return Result.WAITING_EXISTS; }
                 long pid;
                 try (PreparedStatement ps = c.prepareStatement(
                         "INSERT INTO proposals (promise_id, type, new_due_date, proposer_id, proposer_name, memo) VALUES (?,?,?,?,?,?)",
@@ -105,7 +107,15 @@ public class ProposalDao {
         try (Connection c = Db.get()) {
             c.setAutoCommit(false);
             try {
+                // 퉁치기면 두 영수증을 작은 번호부터 잠금 (두 사람이 동시에 처리해도 서로 기다리다 멈추지 않게)
+                Long partner = partnerOf(c, proposalId, promiseId);
+                if (partner != null && partner < promiseId) {
+                    if (lock(c, partner) == null) { c.rollback(); return Result.NOT_FOUND; }
+                }
                 Locked p = lock(c, promiseId);
+                if (partner != null && partner > promiseId && p != null) {
+                    if (lock(c, partner) == null) { c.rollback(); return Result.NOT_FOUND; }
+                }
                 if (p == null) { c.rollback(); return Result.NOT_FOUND; }
                 String type;
                 LocalDate newDue;
@@ -134,7 +144,23 @@ public class ProposalDao {
                     ps.setLong(2, proposalId);
                     ps.executeUpdate();
                 }
-                if ("APPROVED".equals(newState)) apply(c, promiseId, type, newDue);
+                if ("APPROVED".equals(newState) && partner != null) {
+                    // 퉁치기 수락: 두 영수증이 모두 아직 진행 중일 때만, 둘 다 SETTLED
+                    if (!bothActive(c, promiseId, partner)) { c.rollback(); return Result.NOT_ACTIVE; }
+                    try (PreparedStatement ps = c.prepareStatement(
+                            "UPDATE promises SET status = 'SETTLED', closed_at = NOW() WHERE promise_id IN (?, ?)")) {
+                        ps.setLong(1, promiseId);
+                        ps.setLong(2, partner);
+                        ps.executeUpdate();
+                    }
+                    // 짝 영수증 이력에도 남김: "‘이삿짐 옮겨 줄게’와 맞바꿈"
+                    String pairContent;
+                    try (PreparedStatement ps = c.prepareStatement("SELECT content FROM promises WHERE promise_id = ?")) {
+                        ps.setLong(1, promiseId);
+                        try (ResultSet rs = ps.executeQuery()) { rs.next(); pairContent = rs.getString(1); }
+                    }
+                    event(c, partner, a, "SETTLE", proposalId, "‘" + pairContent + "’와 맞바꿈");
+                } else if ("APPROVED".equals(newState)) apply(c, promiseId, type, newDue);
                 String action = switch (newState) {
                     case "APPROVED" -> "APPROVE";
                     case "REJECTED" -> "REJECT";
@@ -164,21 +190,107 @@ public class ProposalDao {
         }
     }
 
-    /** 기다리는 제안 (없으면 null) */
+    private static Long partnerOf(Connection c, long proposalId, long promiseId) throws SQLException {
+        try (PreparedStatement ps = c.prepareStatement(
+                "SELECT partner_promise_id FROM proposals WHERE proposal_id = ? AND promise_id = ? AND type = 'SETTLE'")) {
+            ps.setLong(1, proposalId);
+            ps.setLong(2, promiseId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (!rs.next()) return null;
+                long v = rs.getLong(1);
+                return rs.wasNull() ? null : v;
+            }
+        }
+    }
+
+    /** 이 영수증이 다른 영수증의 기다리는 퉁치기 제안에 묶여 있는지 */
+    private static boolean partnerOfWaiting(Connection c, long promiseId) throws SQLException {
+        try (PreparedStatement ps = c.prepareStatement(
+                "SELECT 1 FROM proposals WHERE partner_promise_id = ? AND state = 'WAITING'")) {
+            ps.setLong(1, promiseId);
+            try (ResultSet rs = ps.executeQuery()) { return rs.next(); }
+        }
+    }
+
+    private static boolean hasWaiting(Connection c, long promiseId) throws SQLException {
+        try (PreparedStatement ps = c.prepareStatement(
+                "SELECT 1 FROM proposals WHERE (promise_id = ? OR partner_promise_id = ?) AND state = 'WAITING'")) {
+            ps.setLong(1, promiseId);
+            ps.setLong(2, promiseId);
+            try (ResultSet rs = ps.executeQuery()) { return rs.next(); }
+        }
+    }
+
+    private static boolean bothActive(Connection c, long a, long b) throws SQLException {
+        try (PreparedStatement ps = c.prepareStatement(
+                "SELECT COUNT(*) FROM promises WHERE promise_id IN (?, ?) AND status = 'ACTIVE' AND is_hidden = FALSE")) {
+            ps.setLong(1, a);
+            ps.setLong(2, b);
+            try (ResultSet rs = ps.executeQuery()) { rs.next(); return rs.getInt(1) == 2; }
+        }
+    }
+
+    /**
+     * 퉁치기 제안 (F18). 두 영수증 모두 진행 중이고 기다리는 제안이 없어야 함.
+     * 같은 두 사람·서로 반대 방향인지는 PromiseServlet이 Settle.check 로 먼저 확인함.
+     * 제안은 promiseId 영수증에 걸고 partner_promise_id 에 상대 영수증을 적음.
+     */
+    public Result proposeSettle(long promiseId, long partnerId, Actor a, String memo) throws SQLException {
+        try (Connection c = Db.get()) {
+            c.setAutoCommit(false);
+            try {
+                long first = Math.min(promiseId, partnerId), second = Math.max(promiseId, partnerId);
+                if (lock(c, first) == null || lock(c, second) == null) { c.rollback(); return Result.NOT_FOUND; }
+                if (!bothActive(c, promiseId, partnerId)) { c.rollback(); return Result.NOT_ACTIVE; }
+                if (hasWaiting(c, promiseId) || hasWaiting(c, partnerId)) { c.rollback(); return Result.WAITING_EXISTS; }
+                long pid;
+                try (PreparedStatement ps = c.prepareStatement(
+                        "INSERT INTO proposals (promise_id, type, partner_promise_id, proposer_id, memo) VALUES (?, 'SETTLE', ?, ?, ?)",
+                        Statement.RETURN_GENERATED_KEYS)) {
+                    ps.setLong(1, promiseId);
+                    ps.setLong(2, partnerId);
+                    ps.setLong(3, a.memberId());
+                    ps.setString(4, memo);
+                    ps.executeUpdate();
+                    try (ResultSet rs = ps.getGeneratedKeys()) { rs.next(); pid = rs.getLong(1); }
+                } catch (SQLIntegrityConstraintViolationException dup) {
+                    c.rollback();
+                    return Result.WAITING_EXISTS;
+                }
+                event(c, promiseId, a, "PROPOSE_SETTLE", pid, memo);
+                c.commit();
+                return Result.OK;
+            } catch (SQLException e) {
+                c.rollback();
+                throw e;
+            }
+        }
+    }
+
+    /** 기다리는 제안 (없으면 null). 다른 영수증의 퉁치기 상대로 묶인 경우도 찾음 */
     public Waiting waiting(long promiseId) throws SQLException {
         String sql = "SELECT pr.proposal_id, pr.type, pr.new_due_date, pr.memo, pr.proposer_id, "
-                + "COALESCE(m.nickname, pr.proposer_name), pr.created_at, p.issuer_id FROM proposals pr "
+                + "COALESCE(m.nickname, pr.proposer_name), pr.created_at, p.issuer_id, pr.promise_id, pr.partner_promise_id, "
+                + "(SELECT CASE WHEN pr.promise_id = ? THEN q.content ELSE p.content END FROM promises q WHERE q.promise_id = pr.partner_promise_id) "
+                + "FROM proposals pr "
                 + "JOIN promises p ON p.promise_id = pr.promise_id LEFT JOIN members m ON m.member_id = pr.proposer_id "
-                + "WHERE pr.promise_id = ? AND pr.state = 'WAITING'";
+                + "WHERE (pr.promise_id = ? OR pr.partner_promise_id = ?) AND pr.state = 'WAITING' LIMIT 1";
         try (Connection c = Db.get(); PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setLong(1, promiseId);
+            ps.setLong(2, promiseId);
+            ps.setLong(3, promiseId);
             try (ResultSet rs = ps.executeQuery()) {
                 if (!rs.next()) return null;
                 Date d = rs.getDate(3);
                 long by = rs.getLong(5);
-                boolean byIssuer = !rs.wasNull() && by == rs.getLong(8);
-                return new Waiting(rs.getLong(1), rs.getString(2), d == null ? null : d.toLocalDate(), rs.getString(4),
-                        byIssuer ? Side.ISSUER : Side.RECEIVER, rs.getString(6), rs.getTimestamp(7).toLocalDateTime());
+                Long proposerId = rs.wasNull() ? null : by;
+                boolean byIssuer = proposerId != null && by == rs.getLong(8);
+                long home = rs.getLong(9);
+                long partner = rs.getLong(10);
+                Long partnerId = rs.wasNull() ? null : (home == promiseId ? partner : home);
+                return new Waiting(rs.getLong(1), home, rs.getString(2), d == null ? null : d.toLocalDate(), rs.getString(4),
+                        byIssuer ? Side.ISSUER : Side.RECEIVER, proposerId, rs.getString(6), rs.getTimestamp(7).toLocalDateTime(),
+                        partnerId, rs.getString(11));
             }
         }
     }
