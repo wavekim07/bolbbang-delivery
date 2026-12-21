@@ -151,6 +151,22 @@ public class PromiseDao {
     }
 
     /** 영수증함 (F8): 내가 보냈거나 받은 것. 관리자가 숨긴 것, 내가 화면에서 닫은 것(HIDDEN)은 뺌 */
+    /** Recap용: 내 약속 중 삼켜진 뒤(받은 날 + gulp_days 이후) 날짜 잡기가 승인된 약속 번호 = "퉤! 꺼낸" 약속 */
+    public java.util.Set<Long> spitIds(long memberId) throws SQLException {
+        String sql = "SELECT DISTINCT p.promise_id FROM promises p JOIN proposals x ON x.promise_id = p.promise_id "
+                + "WHERE (p.issuer_id = ? OR p.receiver_id = ?) AND p.accepted_at IS NOT NULL AND x.type = 'EXTEND' "
+                + "AND x.state = 'APPROVED' AND x.decided_at >= p.accepted_at + INTERVAL p.gulp_days DAY";
+        java.util.Set<Long> out = new java.util.HashSet<>();
+        try (Connection c = Db.get(); PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setLong(1, memberId);
+            ps.setLong(2, memberId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) out.add(rs.getLong(1));
+            }
+        }
+        return out;
+    }
+
     public java.util.List<Promise> listMine(long memberId) throws SQLException {
         String sql = SELECT + "LEFT JOIN member_promise_views v ON v.promise_id = p.promise_id AND v.member_id = ? "
                 + "WHERE (p.issuer_id = ? OR p.receiver_id = ?) AND p.is_hidden = FALSE AND v.member_id IS NULL "

@@ -9,6 +9,8 @@ import IssueWritePage from './pages/IssueWritePage.jsx'
 import IssueDonePage from './pages/IssueDonePage.jsx'
 import PromisePage from './pages/PromisePage.jsx'
 import Placeholder from './pages/Placeholder.jsx'
+import BalancePage from './pages/BalancePage.jsx'
+import RecapPage from './pages/RecapPage.jsx'
 import SketchDefs from './components/SketchDefs.jsx'
 
 export default function App() {
@@ -24,8 +26,8 @@ export default function App() {
               <Route path="issue" element={<IssuePage />} />
               <Route path="issue/write" element={<IssueWritePage />} />
               <Route path="issue/done/:id" element={<IssueDonePage />} />
-              <Route path="balance" element={<Placeholder code="S8" title="잔고" />} />
-              <Route path="recap" element={<Placeholder code="S9" title="2026 Recap" pose="yay" />} />
+              <Route path="balance" element={<BalancePage />} />
+              <Route path="recap" element={<RecapPage />} />
               <Route path="promises/:id" element={<PromisePage />} />
             </Route>
           </Route>

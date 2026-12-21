@@ -261,3 +261,55 @@ button, input { font: inherit; color: inherit; }
 .link-warn { margin: 10px 0 4px; padding: 8px 12px; background: #fff3d6; border: 2px dashed #e3b96a; border-radius: 12px; font-size: 13px; line-height: 1.5; text-align: left; }
 /* 제안 버튼: 글자가 길면 낱말 단위로 줄바꿈 ("지켰다고 / 알리기") */
 .grid3 .btn{word-break:keep-all;line-height:1.05}
+
+/* ───── S8 잔고: 도토리 장부 ───── */
+.ledger-lead { margin: 10px 2px 0; }
+.ledger { display: grid; gap: 14px; margin-top: 6px; }
+.ledger-row { background: var(--paper); border-radius: 16px; box-shadow: 0 4px 0 #e2caa5; }
+.ledger-row:nth-child(2n) { transform: rotate(.5deg); }
+.ledger-head { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; width: 100%; padding: 14px 16px 10px; background: none; border: 0; text-align: left; color: var(--ink); font: inherit; cursor: pointer; }
+.ledger-head .who { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.ledger-head .who b { font: 700 26px/1.1 var(--hand); }
+.guest, .gulp-tag { font-size: 12px; padding: 0 8px; border-radius: 8px; background: var(--sky); }
+.gulp-tag { background: #e8dccb; }
+.side { display: grid; gap: 2px; padding: 6px 10px; border-radius: 12px; background: #fff; border: 2px dashed var(--line); }
+.side small { color: var(--muted); font-size: 12px; }
+.acorn-row { display: flex; flex-wrap: wrap; align-items: center; gap: 1px; min-height: 26px; }
+.acorn-row i { font-style: normal; font-size: 19px; filter: grayscale(.15); }
+.acorn-row.mine i { transform: rotate(-12deg); }
+.acorn-row b { font: 700 18px var(--hand); margin-left: 3px; }
+.acorns-none { color: var(--muted); font: 700 18px/26px var(--hand); }
+.verdict { grid-column: 1 / -1; justify-self: start; margin-top: 4px; padding: 1px 10px; background: var(--butter); border-radius: 6px; font: 700 19px var(--hand); transform: rotate(-1.5deg); }
+.verdict.even { background: var(--mint); }
+.fold { grid-column: 1 / -1; justify-self: end; color: var(--muted); font-size: 12px; }
+.ledger-items { list-style: none; margin: 0; padding: 0 12px 12px; display: grid; gap: 6px; }
+.ledger-items a { display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; gap: 8px; padding: 8px 10px; background: #fff; border-radius: 10px; border: 1.6px solid var(--line); color: var(--ink); text-decoration: none; font-size: 14px; }
+.ledger-items .c { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ledger-items .dir { font-size: 12px; padding: 0 7px; border-radius: 6px; background: var(--sky); white-space: nowrap; }
+.ledger-items .dir.mine { background: var(--pink); }
+.ledger-items .st { color: var(--muted); font-size: 12px; white-space: nowrap; }
+
+/* ───── S9 Recap ───── */
+.recap-title { margin: 14px 0 2px; }
+.recap-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 6px 0 16px; }
+.rc { display: grid; padding: 12px 14px; border-radius: 16px; background: #fff; box-shadow: 0 4px 0 #e2caa5; }
+.rc .n { font: 700 46px/1 var(--hand); }
+.rc .l { color: var(--ink); font-size: 13px; margin-top: 4px; }
+.rc-a { background: var(--pink); transform: rotate(-1.2deg); } .rc-b { background: var(--sky); transform: rotate(1deg); }
+.rc-c { background: var(--mint); transform: rotate(.8deg); } .rc-d { background: var(--butter); transform: rotate(-.8deg); }
+.recap-notes { display: grid; gap: 12px; margin-bottom: 16px; }
+.note { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 16px; background: var(--paper); color: var(--ink); text-decoration: none; }
+.note .big { font-size: 34px; }
+.note p { margin: 0; font-size: 15px; line-height: 1.5; }
+.note b { font: 700 21px var(--hand); color: var(--cap); }
+.note small { color: var(--muted); }
+.note.gulp { background: #f3e8d6; }
+.note.gulp u { color: var(--cap); font: 700 17px var(--hand); }
+.months { padding: 12px 14px 10px; border-radius: 16px; background: #fff; }
+.months h2 { font: 700 21px var(--hand); margin: 0 0 6px; }
+.mbars { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; height: 150px; }
+.mb { display: grid; grid-template-rows: 16px 1fr 16px; height: 100%; text-align: center; }
+.mb b { font-size: 11px; font-weight: 400; align-self: end; }
+.mb span { align-self: end; min-height: 2px; background: #b9744a; border-radius: 4px 4px 0 0; }
+.mb.now span { background: var(--cap); }
+.mb small { font-size: 11px; color: var(--muted); border-top: 1.6px solid var(--line); padding-top: 1px; }
