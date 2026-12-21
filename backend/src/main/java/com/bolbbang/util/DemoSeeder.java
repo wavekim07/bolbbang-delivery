@@ -27,7 +27,18 @@ public final class DemoSeeder {
     public static String seed(Connection c, String password) throws SQLException {
         if (password == null || password.isBlank()) return "DEMO_PASSWORD 없음 → 체험 계정 안 만듦";
         if (password.length() < 8) return "DEMO_PASSWORD가 8자보다 짧음 → 체험 계정 안 만듦";
-        if (exists(c, DEMO_ID)) return "demo 아이디가 이미 있음 → 그대로 둠";
+        if (exists(c, DEMO_ID)) {
+            // 체험 계정 3개가 모두 있으면(이 클래스가 만든 것) 비밀번호를 지금 DEMO_PASSWORD 로 맞춤. 기록은 그대로
+            if (!(exists(c, "demo_minsu") && exists(c, "demo_jieun"))) return "demo 아이디가 이미 있음(체험 계정 아님) → 그대로 둠";
+            if (matches(c, DEMO_ID, password)) return "체험 계정이 이미 있음 → 그대로 둠";
+            String hash = BCrypt.hashpw(password, BCrypt.gensalt(10));
+            try (PreparedStatement ps = c.prepareStatement(
+                    "UPDATE members SET password_hash = ? WHERE login_id IN ('demo', 'demo_minsu', 'demo_jieun')")) {
+                ps.setString(1, hash);
+                ps.executeUpdate();
+            }
+            return "체험 계정 비밀번호를 지금 DEMO_PASSWORD 로 바꿈 (기록은 그대로)";
+        }
         boolean auto = c.getAutoCommit();
         c.setAutoCommit(false);
         try {
@@ -80,6 +91,13 @@ public final class DemoSeeder {
             throw e;
         } finally {
             c.setAutoCommit(auto);
+        }
+    }
+
+    private static boolean matches(Connection c, String loginId, String password) throws SQLException {
+        try (PreparedStatement ps = c.prepareStatement("SELECT password_hash FROM members WHERE login_id = ?")) {
+            ps.setString(1, loginId);
+            try (ResultSet rs = ps.executeQuery()) { return rs.next() && BCrypt.checkpw(password, rs.getString(1)); }
         }
     }
 
