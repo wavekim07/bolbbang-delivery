@@ -42,7 +42,81 @@ public final class DemoSeeder {
         boolean auto = c.getAutoCommit();
         c.setAutoCommit(false);
         try {
-            String hash = BCrypt.hashpw(password, BCrypt.gensalt(10));
+            fill(c, BCrypt.hashpw(password, BCrypt.gensalt(10)));
+            c.commit();
+            return "체험 계정 demo 와 기록을 만들었음";
+        } catch (SQLException e) {
+            c.rollback();
+            throw e;
+        } finally {
+            c.setAutoCommit(auto);
+        }
+    }
+
+    /** 세 체험 회원의 번호. 셋 중 하나라도 없으면 null */
+    private static long[] trio(Connection c) throws SQLException {
+        long[] ids = new long[3];
+        String[] names = {DEMO_ID, "demo_minsu", "demo_jieun"};
+        for (int i = 0; i < 3; i++) {
+            try (PreparedStatement ps = c.prepareStatement("SELECT member_id FROM members WHERE login_id = ?")) {
+                ps.setString(1, names[i]);
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (!rs.next()) return null;
+                    ids[i] = rs.getLong(1);
+                }
+            }
+        }
+        return ids;
+    }
+
+    /**
+     * 체험 계정 되돌리기 (12-21, 관리자 설정). 세 체험 회원이 보내거나 받은 영수증과 그 제안·이력·신고·읽음 기록을
+     * 모두 지우고 처음 기록을 다시 심는다. 회원 3명과 비밀번호는 그대로, 체험 계정의 로그인은 모두 풀림.
+     * 체험 계정과 주고받은 다른 회원의 영수증도 함께 지워짐(관리자 화면에 안내). 한 트랜잭션이라 중간에 실패하면 원래대로.
+     * @return 지운 영수증 수, 체험 계정이 없으면 -1
+     */
+    public static int reset(Connection c) throws SQLException {
+        boolean auto = c.getAutoCommit();
+        c.setAutoCommit(false);
+        try {
+            long[] t = trio(c);
+            if (t == null) {
+                c.rollback();
+                return -1;
+            }
+            String in = "(" + t[0] + "," + t[1] + "," + t[2] + ")"; // 숫자 3개뿐이라 그대로 넣어도 안전
+            String set = "(SELECT promise_id FROM (SELECT promise_id FROM promises WHERE issuer_id IN " + in
+                    + " OR receiver_id IN " + in + ") x)";
+            String props = "(SELECT proposal_id FROM (SELECT proposal_id FROM proposals WHERE promise_id IN " + set
+                    + " OR partner_promise_id IN " + set + ") y)";
+            int removed;
+            try (Statement st = c.createStatement()) {
+                try (ResultSet rs = st.executeQuery("SELECT COUNT(*) FROM promises WHERE issuer_id IN " + in + " OR receiver_id IN " + in)) {
+                    rs.next();
+                    removed = rs.getInt(1);
+                }
+                st.executeUpdate("DELETE FROM promise_events WHERE promise_id IN " + set + " OR proposal_id IN " + props);
+                st.executeUpdate("DELETE FROM member_promise_views WHERE promise_id IN " + set + " OR member_id IN " + in);
+                st.executeUpdate("DELETE FROM reports WHERE promise_id IN " + set + " OR reporter_id IN " + in);
+                st.executeUpdate("DELETE FROM proposals WHERE promise_id IN " + set + " OR partner_promise_id IN " + set);
+                st.executeUpdate("DELETE FROM promises WHERE issuer_id IN " + in + " OR receiver_id IN " + in);
+                st.executeUpdate("DELETE FROM notice_seen WHERE member_id IN " + in);
+                st.executeUpdate("DELETE FROM login_tokens WHERE member_id IN " + in);
+            }
+            fill(c, null);
+            c.commit();
+            return removed;
+        } catch (SQLException e) {
+            c.rollback();
+            throw e;
+        } finally {
+            c.setAutoCommit(auto);
+        }
+    }
+
+    /** 처음 기록 심기. hash 가 null 이면 이미 있는 회원을 그대로 씀(되돌리기) */
+    private static void fill(Connection c, String hash) throws SQLException {
+        {
             long me = member(c, DEMO_ID, "볼빵이", hash);
             long minsu = member(c, "demo_minsu", "민수", hash);
             long jieun = member(c, "demo_jieun", "지은", hash);
@@ -83,14 +157,6 @@ public final class DemoSeeder {
 
             // 기다리는 제안: 민수가 "아아 한 잔" 날짜를 정하자고 함 → 볼빵이가 수락/거절
             proposal(c, p2, "EXTEND", null, today.plusDays(4), minsu, "그 주는 바빠서…", "WAITING", now.minusHours(3), null);
-
-            c.commit();
-            return "체험 계정 demo 와 기록을 만들었음";
-        } catch (SQLException e) {
-            c.rollback();
-            throw e;
-        } finally {
-            c.setAutoCommit(auto);
         }
     }
 

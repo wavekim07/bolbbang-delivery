@@ -134,6 +134,14 @@ public class AdminServlet extends HttpServlet {
                 Long id = num(req.getParameter("id"));
                 return id != null && admin.toggleTemplate(id.intValue()) ? "done=toggle" : "err=template";
             }
+            case "demo" -> {
+                // 체험 계정 되돌리기: 확인 칸에 "되돌리기"를 적어야 실행 (실수로 누름 방지)
+                if (!"되돌리기".equals(trim(req.getParameter("confirm")))) return "err=demo";
+                try (java.sql.Connection c = com.bolbbang.util.Db.get()) {
+                    int n = com.bolbbang.util.DemoSeeder.reset(c);
+                    return n < 0 ? "err=nodemo" : "done=demo";
+                }
+            }
             case "move" -> {
                 Long id = num(req.getParameter("id"));
                 String dir = req.getParameter("dir");

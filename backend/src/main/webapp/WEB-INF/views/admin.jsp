@@ -32,6 +32,9 @@
       <c:when test="${done == 'days'}"><p class="notice">기준일을 바꿨어요. 지금부터 보내는 영수증에 적용돼요</p></c:when>
       <c:when test="${done == 'add'}"><p class="notice">새 약속 종류를 추가했어요</p></c:when>
       <c:when test="${done == 'edit' || done == 'toggle' || done == 'move'}"><p class="notice">저장했어요</p></c:when>
+      <c:when test="${done == 'demo'}"><p class="notice">체험 계정을 처음 상태로 되돌렸어요. 체험 계정으로 로그인했던 곳은 모두 로그아웃됐어요</p></c:when>
+      <c:when test="${err == 'demo'}"><p class="notice err">확인 칸에 “되돌리기”라고 적어야 실행돼요</p></c:when>
+      <c:when test="${err == 'nodemo'}"><p class="notice err">체험 계정(demo·demo_minsu·demo_jieun)이 없어요. Railway 변수 DEMO_PASSWORD를 넣고 다시 배포하면 생겨요</p></c:when>
       <c:when test="${err == 'days'}"><p class="notice err">삼켜지는 날은 1~365일, 반송은 1~30일로 적어 주세요</p></c:when>
       <c:when test="${err == 'template'}"><p class="notice err">이름은 1~30자, 기본 문구는 100자까지예요</p></c:when>
       <c:when test="${not empty err}"><p class="notice err">처리하지 못했어요. 새로고침한 뒤 다시 해 주세요</p></c:when>
@@ -208,6 +211,16 @@
         <label>이름 <input type="text" name="title" maxlength="30" required placeholder="예: 영화"></label>
         <label style="flex:1">기본 문구 <input type="text" name="text" maxlength="100" placeholder="예: 영화 한 편 쏜다"></label>
         <button class="btn red">추가</button>
+      </form>
+    </div>
+
+    <div class="card sketch">
+      <h2>체험 계정 되돌리기</h2>
+      <p class="sub">체험 계정(demo·demo_minsu·demo_jieun)이 보내거나 받은 영수증과 제안·이력·신고를 모두 지우고 처음 시나리오로 다시 채워요. 다른 회원이 체험 계정과 주고받은 영수증도 함께 지워져요. 계정과 비밀번호는 그대로예요. 제출·시연 직전에 한 번 눌러 주세요.</p>
+      <form method="post" action="/admin/settings" class="row">
+        <input type="hidden" name="csrf" value="${csrf}"><input type="hidden" name="op" value="demo">
+        <label><span>확인을 위해 “되돌리기”라고 적어 주세요</span><input type="text" name="confirm" required autocomplete="off" placeholder="되돌리기"></label>
+        <button class="btn red">체험 계정 되돌리기</button>
       </form>
     </div>
 </c:if>
