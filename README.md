@@ -24,7 +24,7 @@
      (Eclipse: Run Configurations > Tomcat > Environment 탭)
    - 선택 환경변수
      - `NAVER_CLIENT_ID`, `NAVER_CLIENT_SECRET`: 네이버 장소 검색 (없으면 "장소는 메모로 적어 주세요"가 나오고 발행은 그대로 됩니다)
-     - `ADMIN_LOGIN_ID`: 이 아이디로 가입한 회원이 관리자 화면(/admin)을 씁니다
+     - `ADMIN_LOGIN_ID`: 이 아이디로 가입한 뒤 서버를 다시 켜면 그 회원이 관리자 화면(/admin)을 씁니다
      - `DEMO_PASSWORD`: 넣으면 체험 계정 demo·demo_minsu·demo_jieun을 이 비밀번호로 만듭니다
    - 명령어로 만들 때: `cd backend && mvn package` → `target/ROOT.war`를 Tomcat `webapps`에 넣습니다.
 3. **프론트엔드 (5173)**: `cd frontend && npm install && npm run dev` 후 http://localhost:5173 을 엽니다. `/api`, `/r/`, `/admin` 요청은 Vite가 8080 Tomcat으로 넘깁니다.
